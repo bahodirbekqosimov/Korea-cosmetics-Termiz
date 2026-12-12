@@ -1,9 +1,9 @@
 # Korea cosmetics Termiz — API shartnomasi
 
-Versiya 1.5 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md) ·
+Versiya 1.6 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md) ·
 Frontend vazifalari: [FRONTEND.md](FRONTEND.md)
 
-Prefiks `/api/v1`. Avtorizatsiya: `Authorization: Bearer <token>`. Mijoz so'rovlarida `Accept-Language: uz|ru`.
+Prefiks `/api/v1`. Avtorizatsiya: `Authorization: Bearer <token>`. Til — faqat o'zbekcha (`language` doim `uz`).
 Pul — so'm, JSON son (2 xona kasrgacha). Vaqt — ISO 8601 (UTC). Katta ro'yxatlar: `?limit=20&offset=0` →
 `{"items": [...], "total": N}`. Ro'yxat parametrlari takrorlanadi: `brand_ids=1&brand_ids=2`.
 Xato: `{"code": "...", "detail": "..."}` (4-bo'lim). Belgilar: 🔒 — ro'yxatdan o'tish shart; (3), (4)... — bosqich.
@@ -71,7 +71,7 @@ Rang tanlanganda galereyada avval shu rangning (`variant_id`) mediasi, keyin umu
 |---|---|---|
 | `POST /auth/telegram` | `{"init_data": "<Telegram.WebApp.initData>"}` | `{"access_token", "expires_in", "user": Me}` |
 | `GET /me` | — | Me |
-| `PATCH /me` | `{full_name?, phone2?, location?: {latitude, longitude}, language?}` | Me. `phone2` asosiy raqamga teng → `same_phone` |
+| `PATCH /me` | `{full_name?, phone2?, location?: {latitude, longitude}}` | Me. `phone2` asosiy raqamga teng → `same_phone` |
 
 Ro'yxatdan o'tish (🔒 amaldan oldin, `is_registered = false` bo'lsa):
 1. `Telegram.WebApp.requestContact()` → kontakt botga boradi → ilova `GET /me` ni 1 s oraliq bilan 5 marta

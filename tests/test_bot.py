@@ -41,9 +41,9 @@ async def test_start_creates_user_and_asks_phone():
     msg = message(tg_user())
     await handlers.start(msg, SimpleNamespace(args="p_12"))
     user = await get_user(5001)
-    assert user is not None and user.language == "ru" and user.phone is None
+    assert user is not None and user.language == "uz" and user.phone is None  # Telegram'i ruscha
     welcome, ask_phone = answers(msg)
-    assert welcome.startswith("Здравствуйте, Vali") and "номер" in ask_phone
+    assert welcome.startswith("Assalomu alaykum, Vali") and "raqamingizni" in ask_phone
     shop = msg.answer.await_args_list[0].kwargs["reply_markup"]
     assert shop.inline_keyboard[0][0].web_app.url == "https://shop.example.uz?start=p_12"
 
@@ -64,7 +64,7 @@ async def test_contact_saves_own_phone():
     msg = message(tg, contact(tg.id, "998 90 123-45-67"))
     await handlers.contact(msg)
     assert (await get_user(tg.id)).phone == "+998901234567"
-    assert answers(msg)[0].startswith("Спасибо")
+    assert answers(msg)[0].startswith("Rahmat")
 
 
 async def test_contact_of_someone_else_is_rejected():
@@ -72,7 +72,7 @@ async def test_contact_of_someone_else_is_rejected():
     msg = message(tg, contact(777, "+998901234567"))
     await handlers.contact(msg)
     assert (await get_user(tg.id)).phone is None
-    assert "свой номер" in answers(msg)[0]
+    assert "o'z raqamingizni" in answers(msg)[0]
 
 
 async def test_phone_moves_to_new_account():

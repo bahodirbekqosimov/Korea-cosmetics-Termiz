@@ -9,8 +9,10 @@ Xaridor botdan do'konni ochadi, mahsulotlarni ko'radi va buyurtma beradi; to'lov
 - Video: yuklash → ffmpeg HLS (360p/720p) → stream
 - Admin: hisobotlar, audit jurnali, Excel eksport va import (qoldiq, narx)
 
-**Hujjatlar:** [docs/SPEC.md](docs/SPEC.md) — spetsifikatsiya, [docs/API.md](docs/API.md) — API shartnomasi,
-[CLAUDE.md](CLAUDE.md) — kod qoidalari. Swagger — ishlayotgan serverda `/docs`.
+**Hujjatlar:** [docs/XULOSA.md](docs/XULOSA.md) — loyiha xulosasi va frontend uchun qisqa qo'llanma,
+[docs/SPEC.md](docs/SPEC.md) — spetsifikatsiya, [docs/API.md](docs/API.md) — API shartnomasi,
+[docs/FRONTEND.md](docs/FRONTEND.md) — frontend vazifalari, [CLAUDE.md](CLAUDE.md) — kod qoidalari.
+Swagger — ishlayotgan serverda `/docs`.
 
 ## Texnologiyalar
 

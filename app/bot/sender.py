@@ -68,8 +68,8 @@ async def _load(order_id: int) -> tuple[Order, User, int] | None:
     return tuple(row) if row else None
 
 
-def _reason(text: str | None, lang: str) -> str:
-    return t("reason", lang, text=text) if text else ""
+def _reason(text: str | None) -> str:
+    return t("reason", text=text) if text else ""
 
 
 async def order_status_changed(order_id: int) -> None:
@@ -78,8 +78,8 @@ async def order_status_changed(order_id: int) -> None:
     if loaded is None or loaded[0].status == OrderStatus.new:
         return
     order, user, _ = loaded
-    params = {"id": str(order.id), "reason": _reason(order.cancel_reason, user.language)}
-    await send(user.telegram_id, t(f"order_{order.status}", user.language, **params))
+    params = {"id": str(order.id), "reason": _reason(order.cancel_reason)}
+    await send(user.telegram_id, t(f"order_{order.status}", **params))
 
 
 async def new_order(order_id: int) -> None:

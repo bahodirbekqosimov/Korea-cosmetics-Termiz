@@ -49,7 +49,6 @@ class MePatch(BaseModel):
     ] = Field(default=None)
     phone2: Phone = Field(default=None)
     location: Location = Field(default=None)
-    language: Language = Field(default=None)
 
 
 class UserTokenOut(BaseModel):

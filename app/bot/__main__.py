@@ -15,7 +15,7 @@ async def set_menu_button(bot: Bot) -> None:
     """Chat pastidagi menyu tugmasi Mini App'ni ochadi (WEBAPP_URL https bo'lishi shart)."""
     url = get_settings().webapp_url
     if url:
-        button = MenuButtonWebApp(text=t("menu_button", "uz"), web_app=WebAppInfo(url=url))
+        button = MenuButtonWebApp(text=t("menu_button"), web_app=WebAppInfo(url=url))
         await bot.set_chat_menu_button(menu_button=button)
 
 

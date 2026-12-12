@@ -15,7 +15,6 @@ from app.services.listing import product_conditions
 
 class RestockAlert(NamedTuple):
     telegram_id: int
-    language: str
     product_id: int
     name: str
 
@@ -28,12 +27,12 @@ async def restock_alerts(db: AsyncSession) -> list[RestockAlert]:
     alerts: list[RestockAlert] = []
     if names:
         likers = (
-            select(User.telegram_id, User.language, Like.product_id)
+            select(User.telegram_id, Like.product_id)
             .join(Like, Like.user_id == User.id)
             .where(Like.product_id.in_(names), ~User.is_blocked)
             .order_by(Like.product_id, User.id)
         )
-        alerts = [RestockAlert(*row, names[row[2]]) for row in await db.execute(likers)]
+        alerts = [RestockAlert(*row, names[row[1]]) for row in await db.execute(likers)]
         reset = update(Product).where(Product.id.in_(names)).values(sold_out_at=None)
         await db.execute(reset.execution_options(synchronize_session=False))
     sold_out = update(Product).where(Product.sold_out_at.is_(None), ~Product.in_stock)

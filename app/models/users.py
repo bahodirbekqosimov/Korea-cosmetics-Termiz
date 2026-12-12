@@ -10,8 +10,9 @@ from app.core.db import Base, CreatedAt, IntPK, enum_check
 
 
 class Language(StrEnum):
+    """Ilova va bot faqat o'zbekcha."""
+
     uz = "uz"
-    ru = "ru"
 
 
 class User(Base):

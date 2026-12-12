@@ -11,7 +11,7 @@ from app.core.errors import AppError, user_blocked
 from app.core.redis import rate_limit
 from app.core.security import create_token, parse_init_data
 from app.core.timeutil import now
-from app.models import Language, User
+from app.models import User
 from app.services.phones import normalize_phone
 
 __all__ = ["normalize_phone"]  # bot shu yerdan import qiladi
@@ -24,16 +24,11 @@ class TelegramProfile(Protocol):
     first_name: str
     last_name: str | None
     username: str | None
-    language_code: str | None
-
-
-def language_from_code(code: str | None) -> Language:
-    return Language.ru if code and code.lower().startswith("ru") else Language.uz
 
 
 async def upsert_user(db: AsyncSession, tg: TelegramProfile) -> User:
-    """Mijozni yaratadi yoki topadi. Ism va til faqat birinchi marta Telegram'dan olinadi
-    (keyin mijoz profilda o'zgartiradi); `username` va rasm har safar yangilanadi.
+    """Mijozni yaratadi yoki topadi. Ism faqat birinchi marta Telegram'dan olinadi (keyin mijoz
+    profilda o'zgartiradi); `username` va rasm har safar yangilanadi. Til — doim o'zbekcha.
     Commit qilmaydi."""
     full_name = " ".join(filter(None, [tg.first_name, tg.last_name]))[:128]
     stmt = insert(User).values(
@@ -41,7 +36,6 @@ async def upsert_user(db: AsyncSession, tg: TelegramProfile) -> User:
         full_name=full_name,
         username=tg.username,
         photo_url=getattr(tg, "photo_url", None),  # faqat Mini App beradi
-        language=language_from_code(tg.language_code),
     )
     stmt = stmt.on_conflict_do_update(
         index_elements=[User.telegram_id],

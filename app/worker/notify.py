@@ -73,8 +73,8 @@ async def send_broadcast(bot: Bot, broadcast_id: int) -> None:
         if not batch:
             break
         sent = 0
-        for _, chat_id, language in batch:
-            result = await _deliver(bot, chat_id, broadcast, photo, shop_keyboard(language))
+        for _, chat_id in batch:
+            result = await _deliver(bot, chat_id, broadcast, photo, shop_keyboard())
             sent += result is not None
             if photo is not None and getattr(result, "photo", None):
                 photo = result.photo[-1].file_id  # keyingilariga qayta yuklamasdan
@@ -93,8 +93,8 @@ async def send_restock_alerts(bot: Bot) -> None:
     async with SessionLocal() as db:
         found = await alerts.restock_alerts(db)
     for alert in found:
-        markup = shop_keyboard(alert.language, f"p_{alert.product_id}", "view_product")
-        text = t("restock", alert.language, name=alert.name)
+        markup = shop_keyboard(f"p_{alert.product_id}", "view_product")
+        text = t("restock", name=alert.name)
         try:
             await bot.send_message(alert.telegram_id, text, reply_markup=markup)
         except TelegramAPIError:

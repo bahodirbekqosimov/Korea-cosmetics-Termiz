@@ -1,6 +1,6 @@
 # Korea cosmetics Termiz — backend spetsifikatsiyasi
 
-Versiya 1.5 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz · API shartnomasi: [API.md](API.md) · Kod qoidalari: [../CLAUDE.md](../CLAUDE.md)
+Versiya 1.6 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz · API shartnomasi: [API.md](API.md) · Kod qoidalari: [../CLAUDE.md](../CLAUDE.md)
 
 **Nima uchun kerak.** Sotuvchi Koreyadan kosmetika olib kelib sotadi. Ilova — uning onlayn do'koni: xaridor
 sotuvchiga murojaat qilmasdan mahsulotlarni ko'radi va buyurtma beradi. To'lov onlayn emas: mahsulot qo'liga
@@ -19,7 +19,7 @@ so'raladi (4-bo'lim).
 | Hudud | Surxondaryo viloyati, yetkazish har doim **bepul** |
 | To'lov | Faqat yetkazilganda: naqd yoki karta. Online to'lov, keshbek, promokod, sertifikat **yo'q** |
 | Xodim kirishi | login + parol. Rollar: `admin` (hammasi), `operator` (buyurtma, mijoz, sharh) |
-| Tillar | Interfeys va bot: `uz`, `ru`. Mahsulot, kategoriya, brend matnlari bitta tilda (admin yozganicha) |
+| Til | Faqat o'zbekcha: Mini App, panel va bot (`users.language` doim `uz`). Mahsulot matnlari admin yozganicha |
 | Narx | so'mda, 2 xona kasr bilan: `NUMERIC(12,2)` |
 | Mahsulot | nom, tavsif, brend, narx; rang variantlari — har rangning o'z qoldig'i va rasmlari |
 | Media | kamida 1 rasm yoki video shart; video backend serveridan HLS stream bo'lib beriladi |
@@ -44,7 +44,7 @@ app/
   core/      config, db, errors, security, redis, storage, text
   models/    SQLAlchemy modellari    schemas/   Pydantic sxemalari    services/  biznes mantiq
   api/       mijoz routerlari, deps.py; api/admin/ — admin routerlari
-  bot/       handlers, texts (uz/ru)    worker/    video, scheduler (5- va 3-bosqich)
+  bot/       handlers, texts (o'zbekcha)  worker/    video, TOP ball, e'lonlar
 migrations/  tests/  docs/
 ```
 
@@ -212,7 +212,7 @@ Fayllar `MEDIA_ROOT` da; production'da nginx `MEDIA_BASE_URL` orqali beradi, lok
 - JWT HS256: mijoz `typ=user` (24 soat), xodim `typ=staff` (12 soat, `ver=token_version`).
 - Har so'rovda hisob holati tekshiriladi. `/admin/*` — xodim; katalog, xodimlar, hisobot — faqat `admin`.
 - Rate limit (Redis): xodim login 5/15 daqiqa, `initData` 30/daqiqa, buyurtma 5/soat, sharh 20/kun.
-- Xodim yozish amallari `audit_log` ga. Loglarga telefon, ism, lokatsiya, token yozilmaydi. CORS: faqat ikki panel.
+- Xodim yozish amallari `audit_log` ga. Loglarga telefon, ism, lokatsiya, token yozilmaydi. CORS: faqat ikki ilova (`WEBAPP_URL`, `ADMIN_PANEL_URL`), `/media` ham; `Retry-After` va `Content-Disposition` o'qiladi.
 
 ## 13. Sozlamalar (`.env`)
 

@@ -26,19 +26,19 @@ async def test_login_creates_user_and_keeps_profile_edits(client, user_login):
         "is_registered": False,
     }
     token = first["access_token"]
-    changes = {"full_name": " Alisher Valiyev ", "language": "ru"}
+    changes = {"full_name": " Alisher Valiyev ", "language": "ru"}  # til tanlanmaydi — e'tiborsiz
     response = await client.patch(f"{API}/me", json=changes, headers=bearer(token))
     assert response.status_code == 200 and response.json()["full_name"] == "Alisher Valiyev"
 
     again = (await user_login(username="ali_new", first_name="Boshqa"))["user"]
     assert again["id"] == 1 and again["username"] == "ali_new"
-    assert again["full_name"] == "Alisher Valiyev" and again["language"] == "ru"
+    assert again["full_name"] == "Alisher Valiyev" and again["language"] == "uz"
     assert again["photo_url"] == "https://t.me/i/a.jpg"  # rasm berilmasa eskisi qoladi
 
 
-@pytest.mark.parametrize(("code", "language"), [("ru", "ru"), ("ru-RU", "ru"), ("en", "uz")])
-async def test_language_taken_from_telegram(user_login, code, language):
-    assert (await user_login(language_code=code))["user"]["language"] == language
+@pytest.mark.parametrize("code", ["ru", "en", "uz"])
+async def test_language_is_always_uzbek(user_login, code):
+    assert (await user_login(language_code=code))["user"]["language"] == "uz"
 
 
 async def test_get_me(client, user_login):
@@ -97,7 +97,6 @@ async def test_me_requires_user_token(client, staff_token):
         ({"full_name": " "}, "full_name"),
         ({"phone2": "123"}, "phone2"),
         ({"location": {"latitude": 91, "longitude": 67}}, "location.latitude"),
-        ({"language": "en"}, "language"),
     ],
 )
 async def test_patch_me_validation(client, user_login, changes, field):

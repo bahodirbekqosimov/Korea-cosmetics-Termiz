@@ -16,7 +16,7 @@ ACTIVE = (BroadcastStatus.pending, BroadcastStatus.sending)
 
 def recipients(after_user_id: int = 0) -> Select:
     """Bloklanmagan mijozlar `id` tartibida (worker shu tartibda, to'xtagan joyidan davom etadi)."""
-    stmt = select(User.id, User.telegram_id, User.language).where(~User.is_blocked)
+    stmt = select(User.id, User.telegram_id).where(~User.is_blocked)
     return stmt.where(User.id > after_user_id).order_by(User.id)
 
 

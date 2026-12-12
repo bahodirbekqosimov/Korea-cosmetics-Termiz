@@ -33,7 +33,7 @@ def create_app() -> FastAPI:
         allow_origins=get_settings().cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
-        expose_headers=["Content-Disposition"],  # Excel fayl nomi
+        expose_headers=["Content-Disposition", "Retry-After"],  # Excel fayl nomi, 429
     )
     register_error_handlers(app)
     app.include_router(api_router)

@@ -1,6 +1,6 @@
 # Frontend uchun vazifalar — Korea cosmetics Termiz
 
-Versiya 1.2 · 2026-12-12 · API: `https://api.cosmetics.memortech.uz/api/v1` · Swagger (sinab ko'rish):
+Versiya 1.3 · 2026-12-12 · API: `https://api.cosmetics.memortech.uz/api/v1` · Swagger (sinab ko'rish):
 https://api.cosmetics.memortech.uz/docs · Maydonlar va xato kodlari: [API.md](API.md) · Qoidalar: [SPEC.md](SPEC.md)
 
 Ikki ilova kerak: **Mini App** (xaridor, Telegram ichida) va **admin panel** (brauzer; admin va operator).
@@ -14,7 +14,7 @@ online to'lov yo'q: to'lov yetkazilganda, naqd yoki karta. Belgilar: 🔒 — mi
 |---|---|
 | Manzil | Hamma so'rov `https://api.cosmetics.memortech.uz/api/v1/...`; rasm va video URL'lari javobda to'liq keladi |
 | Token | `Authorization: Bearer <access_token>`. Mijozniki 24 soat, xodimniki 12 soat. URL va logga yozilmaydi |
-| Til | Mini App har so'rovda `Accept-Language: uz` yoki `ru` yuboradi |
+| Til | faqat o'zbekcha (`user.language` doim `uz`); til tanlash yo'q |
 | Ro'yxat | `?limit=20&offset=0` → `{"items": [...], "total": N}` — cheksiz aylantirish (infinite scroll) |
 | Massiv parametr | takrorlanadi: `brand_ids=1&brand_ids=2` |
 | Pul | so'm, JSON son (`189000.5`). Ko'rsatish: `189 000 so'm`, kasr bo'lsa `98 000,50 so'm` |
@@ -37,7 +37,7 @@ online to'lov yo'q: to'lov yetkazilganda, naqd yoki karta. Belgilar: 🔒 — mi
 2. `POST /auth/telegram` `{"init_data": Telegram.WebApp.initData}` → `{access_token, expires_in, user: Me}`.
    Mijoz shu zahoti avtomatik yaratiladi — ko'rish uchun ro'yxatdan o'tish shart emas.
 3. 401 kelsa — 2-qadam qayta. `invalid_init_data` (initData 24 soatdan eski) — "Ilovani qayta oching".
-4. Til: `user.language` (`uz`/`ru`); almashtirish — `PATCH /me` `{"language": "ru"}`.
+4. Til faqat o'zbekcha — bot xabarlari ham o'zbekcha.
 5. Havolalar: `Telegram.WebApp.initDataUnsafe.start_param` yoki manzildagi `?start=` (bot `/start p_12` dan ochganda):
    `p_12` → 12-mahsulot, `o_1024` → 1024-buyurtma. Ulashish havolasi: `https://t.me/korea_cosmeticsbot?startapp=p_12`.
 

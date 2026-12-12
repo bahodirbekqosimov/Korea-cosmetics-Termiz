@@ -16,7 +16,7 @@ _START_PAYLOAD = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 def shop_keyboard(
-    lang: str, payload: str | None = None, text: str = "open_shop"
+    payload: str | None = None, text: str = "open_shop"
 ) -> InlineKeyboardMarkup | None:
     """Mini App'ni ochadigan tugma. `/start p_12` bo'lsa, ilovaga `?start=p_12` uzatiladi."""
     url = get_settings().webapp_url
@@ -24,7 +24,7 @@ def shop_keyboard(
         return None
     if payload and _START_PAYLOAD.fullmatch(payload):
         url = f"{url}{'&' if '?' in url else '?'}start={payload}"
-    button = InlineKeyboardButton(text=t(text, lang), web_app=WebAppInfo(url=url))
+    button = InlineKeyboardButton(text=t(text), web_app=WebAppInfo(url=url))
     return InlineKeyboardMarkup(inline_keyboard=[[button]])
 
 
