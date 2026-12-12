@@ -25,6 +25,17 @@ class PaymentMethod(StrEnum):
     card = "card"
 
 
+# Tayyor bekor qilish sabablari: guruh tugmalari va panel (GET /admin/cancel-reasons).
+# Tartibi tugma raqami bilan bog'liq — yangisini oxiriga qo'shing.
+CANCEL_REASONS = (
+    "Masofa uzoq",
+    "Mahsulot tugagan",
+    "Buyurtmada xatolik bor",
+    "Mijoz javob bermadi",
+    "Mijoz rad etdi",
+)
+
+
 class CancelledBy(StrEnum):
     customer = "customer"
     staff = "staff"

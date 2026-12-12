@@ -7,13 +7,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.storage import image_url, media_url
 from app.core.timeutil import now
-from app.models import Like, Media, MediaKind, MediaStatus, Product, ProductMedia
+from app.models import Like, Media, MediaKind, MediaStatus, Product, ProductMedia, ProductVariant
 from app.schemas.catalog import CategoryShort
 from app.schemas.products import BrandShort, ProductCard
 from app.services.catalog import CategoryIndex
 from app.services.media import media_out
 
 NEW_DAYS = 30
+CARD_COLORS = 4
 
 
 def _cover_key(kind: str, variant_id: int | None, sort_order: int) -> tuple:
@@ -54,7 +55,35 @@ async def liked_ids(db: AsyncSession, user_id: int | None, product_ids: list[int
     return set(await db.scalars(stmt))
 
 
-def build_card(product: Product, cover: str | None, liked: bool = False) -> ProductCard:
+async def active_variants(db: AsyncSession, product_ids: list[int]) -> dict[int, list]:
+    """Faol ranglar (id, color_hex, stock) mahsulot bo'yicha, tartibi bilan."""
+    rows = await db.execute(
+        select(
+            ProductVariant.product_id,
+            ProductVariant.id,
+            ProductVariant.color_hex,
+            ProductVariant.stock,
+        )
+        .where(ProductVariant.product_id.in_(product_ids), ProductVariant.is_active)
+        .order_by(ProductVariant.product_id, ProductVariant.sort_order, ProductVariant.id)
+    )
+    grouped: dict[int, list] = {}
+    for row in rows:
+        grouped.setdefault(row.product_id, []).append(row)
+    return grouped
+
+
+def variant_summary(variants: list) -> dict:
+    """Kartochka uchun: rang doirachalari va bir bosishda savatga qo'shiladigan rang."""
+    return {
+        "colors": [v.color_hex for v in variants if v.color_hex][:CARD_COLORS],
+        "default_variant_id": next((v.id for v in variants if v.stock > 0), None),
+    }
+
+
+def build_card(
+    product: Product, cover: str | None, liked: bool = False, summary: dict | None = None
+) -> ProductCard:
     return ProductCard(
         id=product.id,
         name=product.name,
@@ -69,6 +98,7 @@ def build_card(product: Product, cover: str | None, liked: bool = False) -> Prod
         rating_count=product.rating_count,
         is_new=product.created_at >= now() - timedelta(days=NEW_DAYS),
         is_liked=liked,
+        **(summary or {}),
     )
 
 
@@ -77,7 +107,11 @@ async def build_cards(
 ) -> list[ProductCard]:
     ids = [product.id for product in products]
     found, liked = await covers(db, ids), await liked_ids(db, user_id, ids)
-    return [build_card(p, found.get(p.id), p.id in liked) for p in products]
+    variants = await active_variants(db, ids)
+    return [
+        build_card(p, found.get(p.id), p.id in liked, variant_summary(variants.get(p.id, [])))
+        for p in products
+    ]
 
 
 def detail_parts(
@@ -96,7 +130,10 @@ def detail_parts(
     cover = min(
         ready, key=lambda g: _cover_key(g.media.kind, g.variant_id, g.sort_order), default=None
     )
-    card = build_card(product, cover and _cover_url(cover.media.kind, cover.media_id), liked)
+    summary = variant_summary([v for v in variants if v.is_active])
+    card = build_card(
+        product, cover and _cover_url(cover.media.kind, cover.media_id), liked, summary
+    )
     return {
         **card.model_dump(),
         "description": product.description,

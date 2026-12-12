@@ -6,6 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, Query
 
 from app.api.deps import CurrentStaff, DbSession
 from app.bot import sender
+from app.models.orders import CANCEL_REASONS
 from app.schemas.common import Page
 from app.schemas.orders import (
     AdminOrderFilter,
@@ -19,6 +20,12 @@ from app.schemas.orders import (
 from app.services import backoffice, orders
 
 router = APIRouter(tags=["Admin: buyurtmalar va mijozlar"])
+
+
+@router.get("/cancel-reasons", response_model=list[str])
+async def cancel_reasons(_: CurrentStaff) -> list[str]:
+    """Tayyor bekor qilish sabablari — Telegram guruhidagi tugmalar bilan bir xil."""
+    return list(CANCEL_REASONS)
 
 
 @router.get("/dashboard", response_model=DashboardOut)

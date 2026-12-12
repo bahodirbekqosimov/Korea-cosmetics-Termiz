@@ -28,15 +28,6 @@ TEXTS: dict[str, str] = {
     "your_id": "🆔 Telegram ID raqamingiz: {id}",
 }
 
-# Guruhdagi "Bekor qilish" sabablari (tartibi tugma raqami bilan bog'liq — oxiriga qo'shing)
-CANCEL_REASONS = (
-    "Masofa uzoq",
-    "Mahsulot tugagan",
-    "Buyurtmada xatolik bor",
-    "Mijoz javob bermadi",
-    "Mijoz rad etdi",
-)
-
 # Admin guruhi uchun
 ADMIN_NEW_ORDER = (
     "🆕 Yangi buyurtma #{id}\n👤 {name}\n📞 {phone}{phone2}\n💰 {total} so'm · {count} ta mahsulot"

@@ -110,6 +110,7 @@ class ProductFilter(Pagination):
 
 
 class AdminProductFilter(Pagination):
+    ids: list[int] = Field(default_factory=list, max_length=100, description="ids=1&ids=2")
     q: str | None = Field(default=None, max_length=100)
     category_id: int | None = None
     brand_id: int | None = None
@@ -162,6 +163,10 @@ class ProductCard(BaseModel):
     rating_count: int
     is_new: bool
     is_liked: bool = False
+    colors: list[str] = Field(default_factory=list, description="4 tagacha rang kodi (#RRGGBB)")
+    default_variant_id: int | None = Field(
+        default=None, description="Bir bosishda savatga: birinchi mavjud rang; tugagan bo'lsa null"
+    )
 
 
 class ProductDetail(ProductCard):

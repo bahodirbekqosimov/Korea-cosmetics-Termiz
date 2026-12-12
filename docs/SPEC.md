@@ -1,6 +1,6 @@
 # Korea cosmetics Termiz — backend spetsifikatsiyasi
 
-Versiya 1.6 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz · API shartnomasi: [API.md](API.md) · Kod qoidalari: [../CLAUDE.md](../CLAUDE.md)
+Versiya 1.7 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz · API shartnomasi: [API.md](API.md) · Kod qoidalari: [../CLAUDE.md](../CLAUDE.md)
 
 **Nima uchun kerak.** Sotuvchi Koreyadan kosmetika olib kelib sotadi. Ilova — uning onlayn do'koni: xaridor
 sotuvchiga murojaat qilmasdan mahsulotlarni ko'radi va buyurtma beradi. To'lov onlayn emas: mahsulot qo'liga
@@ -131,7 +131,7 @@ Indekslar: `products USING gin (search_text gin_trgm_ops)`, `products(category_i
 - **Filtr paneli** `GET /products/filters`: shu kategoriya yoki qidiruvdagi mahsulotlar uchun narx oralig'i va
   brendlar.
 - **Qidiruv:** so'rov ham `search_text` kabi normallashtiriladi; moslik `ILIKE %q%` yoki `pg_trgm`
-  `word_similarity ≥ 0.4` (xato yozilganini ham topadi).
+  `word_similarity ≥ 0.4` (xato yozilganini ham topadi). Translitdan keyin c → k, x → ks: "косркс" ham COSRX'ni topadi.
 - **"Yangi"** — 30 kundan yangi mahsulot. **O'xshashlar** — shu kategoriya, TOP tartibida, 10 ta.
 - **Home** (3-bosqich): bannerlar va to'plamlar `GET /home`; TOP ro'yxati — `GET /products?sort=top`.
 

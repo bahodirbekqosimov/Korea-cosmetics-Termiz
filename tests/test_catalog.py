@@ -71,6 +71,7 @@ async def test_list_shows_visible_products_with_stock_first(client, admin):
         ({"q": "gozallik"}, ["Lip Tint Go'zallik"]),
         ({"q": "snial mucin"}, ["Snail Mucin Essence"]),
         ({"q": "cosrx", "sort": "name_desc"}, ["Snail Mucin Essence", "Lip Tint Go'zallik"]),
+        ({"q": "косркс", "sort": "name_desc"}, ["Snail Mucin Essence", "Lip Tint Go'zallik"]),
     ],
 )
 async def test_filters_sorting_and_search(client, admin, params, expected):
@@ -133,3 +134,23 @@ async def test_similar_and_filter_panel(client, admin):
     assert [b["name"] for b in panel["brands"]] == ["COSRX", "Missha"]
     empty = (await client.get(f"{API}/products/filters", params={"q": "yoq-narsa"})).json()
     assert empty == {"price_min": None, "price_max": None, "brands": []}
+
+
+async def test_card_colors_and_default_variant(client, admin):
+    ids = await catalog(client, admin)
+    variants = [
+        {"color": "Qizil", "color_hex": "#c62828", "stock": 0},
+        {"color": "Pushti", "color_hex": "#EC407A", "stock": 2},
+        {"color": "Yashil", "color_hex": "#2E7D32", "stock": 5},
+    ]
+    tint = await create_product(
+        client, admin, ids["makeup"], ids["cosrx"], "Water Tint", 59000, variants=variants
+    )
+    plain = await create_product(client, admin, ids["face"], ids["missha"], "Krem")
+    cards = {c["id"]: c for c in (await client.get(f"{API}/products")).json()["items"]}
+    assert cards[tint["id"]]["colors"] == ["#C62828", "#EC407A", "#2E7D32"]
+    assert cards[tint["id"]]["default_variant_id"] == tint["variants"][1]["id"]  # birinchi mavjud
+    assert cards[plain["id"]]["colors"] == []
+    assert cards[plain["id"]]["default_variant_id"] == plain["variants"][0]["id"]
+    detail = (await client.get(f"{API}/products/{tint['id']}")).json()
+    assert detail["default_variant_id"] == tint["variants"][1]["id"] and len(detail["colors"]) == 3

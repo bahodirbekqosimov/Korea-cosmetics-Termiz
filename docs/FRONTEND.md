@@ -1,6 +1,6 @@
 # Frontend uchun vazifalar — Korea cosmetics Termiz
 
-Versiya 1.3 · 2026-12-12 · API: `https://api.cosmetics.memortech.uz/api/v1` · Swagger (sinab ko'rish):
+Versiya 1.4 · 2026-12-12 · API: `https://api.cosmetics.memortech.uz/api/v1` · Swagger (sinab ko'rish):
 https://api.cosmetics.memortech.uz/docs · Maydonlar va xato kodlari: [API.md](API.md) · Qoidalar: [SPEC.md](SPEC.md)
 
 Ikki ilova kerak: **Mini App** (xaridor, Telegram ichida) va **admin panel** (brauzer; admin va operator).
@@ -72,7 +72,8 @@ Like, savatga qo'shish, buyurtma yoki sharh bosilganda `user.is_registered == fa
   tarixga chala so'zlar tushadi. Kirillcha yozilsa ham, xato yozilsa ham topadi.
 - **Qidiruv tarixi:** maydon bosilganda `GET /me/searches` (oxirgi 10 ta); "Tozalash" — `DELETE /me/searches`.
 - Kartochka (ProductCard): `image` (300 px), `price`, `old_price` (ustidan chizilgan), `discount_percent`
-  (`-10%`), `is_new` ("Yangi"), `rating_avg`/`rating_count`, `is_liked` (yurakcha); `in_stock: false` → "Tugagan".
+  (`-10%`), `is_new` ("Yangi"), `rating_avg`/`rating_count`, `is_liked` (yurakcha); `in_stock: false` → "Tugagan";
+  `colors` — rang doirachalari (4 tagacha); "+" — `PUT /cart/items/{default_variant_id}` (`null` — tugagan).
 
 ### Vazifa 5. Mahsulot sahifasi
 - `GET /products/{id}` — token bilan yuboring (TOP reyting uchun ko'rish hisoblanadi).
@@ -82,8 +83,9 @@ Like, savatga qo'shish, buyurtma yoki sharh bosilganda `user.is_registered == fa
   - Rasm: `urls.s` (300 px, kichik), `urls.m` (800 px, sahifa), `urls.l` (1600 px, kattalashtirish).
   - Video: `hls_url` (`.m3u8`) + `poster_url`; iOS'da `<video src>` o'zi o'ynaydi, Android va boshqalarda `hls.js`.
 - O'xshashlar: `GET /products/{id}/similar` (10 ta).
-- Like 🔒: `POST /products/{id}/like`, `DELETE /products/{id}/like` (204). Sevimlilar — `GET /me/likes`.
-- Sharhlar: `GET /products/{id}/reviews` → `{items: [{id, rating, text, photos, author, created_at, is_mine}], total}`;
+- Like 🔒: `POST /products/{id}/like`, `DELETE /products/{id}/like` (204). Sevimlilar — `GET /me/likes`,
+  "Xaridlarim" tabi — `GET /me/purchased` (yetkazilgan buyurtmalardagi mahsulotlar).
+- Sharhlar: `GET /products/{id}/reviews` → `{items: [{id, rating, text, photos: [{id, url}], author, created_at, is_mine}], total}`;
   umumiy baho — mahsulotdagi `rating_avg` va `rating_count`.
 - Sharh yozish 🔒: rasmlar avval `POST /uploads/images` (multipart `file`, ≤ 15 MB, sharhga ≤ 3 ta) → `id`;
   keyin `PUT /products/{id}/review` `{"rating": 1..5, "text", "photo_ids"}`. Bitta mahsulotga bitta sharh
@@ -135,6 +137,7 @@ qidiruv tarixini tozalash.
   yoki "Yangilash" tugmasi bilan yangilanadi (yangi buyurtma Telegram guruhiga ham keladi).
 - Batafsil: `GET /admin/orders/{id}` — mahsulotlar, mijoz, telefonlar (`tel:` — qo'ng'iroq), xarita
   (`https://maps.google.com/?q={latitude},{longitude}`), izoh.
+- Bekor qilish sabablari — `GET /admin/cancel-reasons` (guruh tugmalari bilan bir xil ro'yxat).
 - Holat tugmalari — `POST /admin/orders/{id}/status`:
 
 | Joriy holat | Tugmalar | Majburiy maydon |
@@ -166,7 +169,8 @@ qidiruv tarixini tozalash.
   o'chirish (`is_active: false`) — `PATCH /admin/variants/{id}`. Mahsulot va rang o'chirilmaydi — nofaol qilinadi.
 - Galereya (tartib, rangga bog'lash, drag-and-drop): `PUT /admin/products/{id}/media`
   `{"items": [{"media_id": 55, "variant_id": null}]}` — ro'yxatda yo'q media o'chadi.
-- Ro'yxat: `GET /admin/products?q=&category_id=&brand_id=&is_active=` (nofaollari ham).
+- Ro'yxat: `GET /admin/products?q=&category_id=&brand_id=&is_active=` (nofaollari ham); tanlanganlarning nomlari —
+  `?ids=1&ids=2` (to'plam va banner tanlovida).
 
 ### Vazifa 13. Vitrina — A
 - To'plamlar: `GET`, `POST`, `PATCH /{id}`, `DELETE /{id}` `/admin/collections`: `{title, image_id, starts_at,

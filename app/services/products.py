@@ -145,7 +145,7 @@ async def get_admin_product(db: AsyncSession, product_id: int) -> AdminProduct:
 async def list_admin_products(
     db: AsyncSession, f: AdminProductFilter
 ) -> tuple[list[AdminProductRow], int]:
-    conditions = []
+    conditions = [Product.id.in_(f.ids)] if f.ids else []
     if f.q:
         conditions.append(Product.search_text.contains(search_key(f.q), autoescape=True))
     if f.category_id is not None:

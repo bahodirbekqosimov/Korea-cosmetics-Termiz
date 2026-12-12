@@ -6,12 +6,12 @@ from aiogram.types import CallbackQuery
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot import sender
-from app.bot.texts import CANCEL_REASONS
 from app.bot.views import OrderCb, order_keyboard, reasons_keyboard
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.errors import AppError
 from app.models import Order, OrderStatus
+from app.models.orders import CANCEL_REASONS
 from app.schemas.orders import StatusIn
 from app.services import orders
 

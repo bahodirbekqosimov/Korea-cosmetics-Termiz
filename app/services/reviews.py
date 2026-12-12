@@ -9,7 +9,13 @@ from app.core.redis import rate_limit
 from app.core.storage import image_url
 from app.models import Media, MediaKind, Product, ProductMedia, Review, ReviewPhoto, User
 from app.schemas.common import Pagination
-from app.schemas.engagement import AdminReviewFilter, AdminReviewOut, ReviewIn, ReviewOut
+from app.schemas.engagement import (
+    AdminReviewFilter,
+    AdminReviewOut,
+    ReviewIn,
+    ReviewOut,
+    ReviewPhotoOut,
+)
 from app.services.audit import audit
 from app.services.catalog import load_index
 from app.services.listing import visible_product
@@ -26,7 +32,10 @@ def review_out(review: Review, author: User, viewer_id: int | None = None) -> Re
         id=review.id,
         rating=review.rating,
         text=review.text,
-        photos=[image_url(photo.media_id) for photo in review.photos],
+        photos=[
+            ReviewPhotoOut(id=photo.media_id, url=image_url(photo.media_id))
+            for photo in review.photos
+        ],
         author=author_name(author.full_name),
         created_at=review.created_at,
         is_mine=author.id == viewer_id,

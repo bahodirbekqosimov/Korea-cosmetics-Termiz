@@ -97,7 +97,7 @@ async def test_reviews_flow(client, admin, user_login):
     assert response.status_code == 200
     review = response.json()
     assert review["author"] == "Ali V." and review["text"] == "Juda yaxshi" and review["is_mine"]
-    assert review["photos"] == [f"/media/images/{photo}/m.webp"]
+    assert review["photos"] == [{"id": photo, "url": f"/media/images/{photo}/m.webp"}]
 
     other = await register(client, user_login, user_id=2002)
     await client.put(f"{API}/products/{first}/review", json={"rating": 2}, headers=other)

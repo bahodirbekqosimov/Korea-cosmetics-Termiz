@@ -1,6 +1,6 @@
 # Korea cosmetics Termiz — API shartnomasi
 
-Versiya 1.6 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md) ·
+Versiya 1.7 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md) ·
 Frontend vazifalari: [FRONTEND.md](FRONTEND.md)
 
 Prefiks `/api/v1`. Avtorizatsiya: `Authorization: Bearer <token>`. Til — faqat o'zbekcha (`language` doim `uz`).
@@ -18,12 +18,13 @@ Xato: `{"code": "...", "detail": "..."}` (4-bo'lim). Belgilar: 🔒 — ro'yxatd
  "photo_url": "https://t.me/i/userpic/320/ali.jpg", "language": "uz", "is_registered": true}
 ```
 
-**ProductCard** (`old_price`, `image` — `null` bo'lishi mumkin; `is_liked` — token bilan so'ralganda)
+**ProductCard** (`old_price`, `image` — `null` bo'lishi mumkin; `is_liked` — token bilan so'ralganda;
+`colors` — 4 tagacha rang kodi; `default_variant_id` — "+" bir bosishda savatga, tugagan bo'lsa `null`)
 ```json
 {"id": 12, "name": "COSRX Snail 96 Mucin Essence, 100 ml", "brand": {"id": 3, "name": "COSRX"},
  "image": "/media/images/55/s.webp", "price": 189000, "old_price": 210000, "discount_percent": 10,
  "in_stock": true, "variants_count": 1, "rating_avg": 4.5, "rating_count": 12,
- "is_new": false, "is_liked": false}
+ "is_new": false, "is_liked": false, "colors": ["#C62828", "#EC407A"], "default_variant_id": 40}
 ```
 
 **Media** (mijozga faqat `ready`; `variant_id = null` — umumiy, aks holda shu rangniki)
@@ -118,7 +119,8 @@ admin statistikasiga yozadi. Shuning uchun so'rovni har harfda emas, mijoz yozis
 |---|---|
 | 🔒 `POST /products/{id}/like`, `DELETE /products/{id}/like` | 204 |
 | 🔒 `GET /me/likes` | `{items: [ProductCard], total}` |
-| `GET /products/{id}/reviews` | `{items: [{id, rating, text, photos, author, created_at, is_mine}], total}` |
+| `GET /me/purchased` | `{items: [ProductCard], total}` — "Xaridlarim": yetkazilgan buyurtmalardagi mahsulotlar, oxirgisi birinchi |
+| `GET /products/{id}/reviews` | `{items: [{id, rating, text, photos: [{id, url}], author, created_at, is_mine}], total}`; tahrirlashda rasm `id` lari `photo_ids` ga |
 | 🔒 `PUT /products/{id}/review` | `{rating: 1..5, text?, photo_ids?: [≤ 3]}` → sharh |
 | 🔒 `DELETE /products/{id}/review` | 204 |
 | 🔒 `POST /uploads/images` | multipart `file` (faqat rasm, ≤ 15 MB, kuniga 20 ta) → Media; `id` si `photo_ids` ga |
@@ -149,7 +151,7 @@ Hammasi `/admin` ostida, xodim tokeni bilan. **R**: **A** — faqat admin, **X**
 | `DELETE /admin/media/{id}` | A | fayllari bilan; mahsulotning oxirgi mediasi bo'lsa `media_required` |
 | `GET /admin/categories`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{name, parent_id?, image_id?, sort_order?, is_active?}`; ro'yxat tekis, nofaollari bilan |
 | `GET /admin/brands`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{name, logo_id?, is_active?}`; DELETE faqat bo'sh bo'lsa |
-| `GET /admin/products` | A | `q, category_id, brand_id, is_active, limit, offset` → `{items: [ProductCard + category_id, is_active], total}` |
+| `GET /admin/products` | A | `ids` (`ids=1&ids=2`, ≤ 100), `q, category_id, brand_id, is_active, limit, offset` → `{items: [ProductCard + category_id, is_active], total}` |
 | `POST /admin/products` | A | quyidagi tana → 201 AdminProduct |
 | `GET /admin/products/{id}`; `PATCH /admin/products/{id}` | A | PATCH `{name?, description?, category_id?, brand_id?, price?, old_price?, is_active?}` |
 | `POST /admin/products/{id}/variants`; `PATCH /admin/variants/{id}` | A | `{color?, color_hex?, stock?, is_active?}` |
@@ -160,6 +162,7 @@ Hammasi `/admin` ostida, xodim tokeni bilan. **R**: **A** — faqat admin, **X**
 | `GET /admin/reviews` | X | `product_id, rating, is_hidden, limit, offset` |
 | `POST /admin/reviews/{id}/hide`, `.../unhide`; `DELETE /admin/reviews/{id}` | X | reyting qayta hisoblanadi |
 | `GET /admin/dashboard` | X | `{new_orders, confirmed, delivering, today_orders, today_revenue}` |
+| `GET /admin/cancel-reasons` | X | `["Masofa uzoq", ...]` — tayyor bekor qilish sabablari (guruh tugmalari bilan bir xil) |
 | `GET /admin/orders` | X | `status, from, to` (sana), `q` (raqam `#1001` yoki telefon), `limit, offset` → AdminOrder = Order + `user_id, courier_name, staff_note, cancelled_by` |
 | `GET /admin/orders/{id}`; `PATCH /admin/orders/{id}` | X | PATCH `{staff_note?, courier_name?}` |
 | `POST /admin/orders/{id}/status` | X | `{status, payment_method?, paid_amount?, courier_name?, reason?}`: `delivered` uchun `payment_method` (cash/card), `cancelled` uchun `reason` majburiy; mijozga bot xabari |

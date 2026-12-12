@@ -164,3 +164,13 @@ async def test_gallery_and_media_delete(client, admin):
     spare = await upload_image(client, admin)
     assert (await client.delete(f"{API}/admin/media/{spare}", headers=admin)).status_code == 204
     assert not media_file(spare, "m").exists()
+
+
+async def test_admin_products_by_ids(client, admin):
+    ids = await catalog(client, admin)
+    first = await create_product(client, admin, ids["face"], ids["cosrx"], "Birinchi")
+    await create_product(client, admin, ids["face"], ids["cosrx"], "Ikkinchi")
+    third = await create_product(client, admin, ids["face"], ids["missha"], "Uchinchi")
+    params = {"ids": [first["id"], third["id"]]}
+    body = (await client.get(f"{API}/admin/products", params=params, headers=admin)).json()
+    assert body["total"] == 2 and {p["name"] for p in body["items"]} == {"Birinchi", "Uchinchi"}

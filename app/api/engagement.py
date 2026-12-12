@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, UploadFile
 
-from app.api.deps import DbSession, OptionalUser, RegisteredUser
+from app.api.deps import CurrentUser, DbSession, OptionalUser, RegisteredUser
 from app.core.redis import rate_limit
 from app.schemas.common import Page, Pagination
 from app.schemas.engagement import CollectionOut, HomeOut, ReviewIn, ReviewOut
@@ -40,6 +40,13 @@ async def unlike(product_id: int, user: RegisteredUser, db: DbSession) -> None:
 @router.get("/me/likes", response_model=Page[ProductCard])
 async def my_likes(page: Paging, user: RegisteredUser, db: DbSession) -> Page[ProductCard]:
     items, total = await likes.list_likes(db, user, page)
+    return Page(items=items, total=total)
+
+
+@router.get("/me/purchased", response_model=Page[ProductCard])
+async def my_purchases(page: Paging, user: CurrentUser, db: DbSession) -> Page[ProductCard]:
+    """ "Xaridlarim": yetkazilgan buyurtmalardagi mahsulotlar, oxirgisi birinchi."""
+    items, total = await likes.list_purchased(db, user, page)
     return Page(items=items, total=total)
 
 

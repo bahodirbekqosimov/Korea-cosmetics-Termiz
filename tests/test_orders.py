@@ -198,3 +198,25 @@ async def test_order_to_new_location(client, admin, user_login, messages):
     order = (await client.post(f"{API}/orders", json={}, headers=headers)).json()
     assert order["location"] == {"latitude": 37.22, "longitude": 67.27}  # ro'yxatdagi manzil
     assert "37.22,67.27" in messages.await_args.args[1]  # guruhga to'g'ri xarita havolasi
+
+
+async def test_purchased_products_and_cancel_reasons(client, admin, user_login, messages):
+    v = await shop(client, admin)
+    headers = await register(client, user_login)
+    assert (await client.get(f"{API}/me/purchased", headers=headers)).json() == {
+        "items": [], "total": 0,
+    }  # fmt: skip
+    await put(client, headers, v["green"], quantity=1)
+    await put(client, headers, v["cream"], quantity=1)
+    order = (await client.post(f"{API}/orders", json={}, headers=headers)).json()
+    url = f"{API}/admin/orders/{order['id']}/status"
+    for status in ("confirmed", "delivering"):
+        await client.post(url, json={"status": status}, headers=admin)
+    await client.post(url, json={"status": "delivered", "payment_method": "cash"}, headers=admin)
+    await put(client, headers, v["red"], quantity=1)
+    await client.post(f"{API}/orders", json={}, headers=headers)  # yetkazilmagan — kirmaydi
+    bought = (await client.get(f"{API}/me/purchased", headers=headers)).json()
+    assert bought["total"] == 2 and {p["name"] for p in bought["items"]} == {"Lip Tint", "Krem"}
+
+    reasons = (await client.get(f"{API}/admin/cancel-reasons", headers=admin)).json()
+    assert reasons[0] == "Masofa uzoq" and len(reasons) == 5

@@ -20,11 +20,16 @@ class ReviewIn(BaseModel):
     photo_ids: list[int] = Field(default_factory=list, max_length=3)
 
 
+class ReviewPhotoOut(BaseModel):
+    id: int  # tahrirlashda `photo_ids` ga qaytariladi
+    url: str
+
+
 class ReviewOut(BaseModel):
     id: int
     rating: int
     text: str | None
-    photos: list[str]
+    photos: list[ReviewPhotoOut]
     author: str
     created_at: datetime
     is_mine: bool = False

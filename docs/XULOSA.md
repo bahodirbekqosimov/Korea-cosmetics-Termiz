@@ -99,8 +99,8 @@ sharh); xodim amallari auditda; maxfiy qiymatlar faqat serverdagi `.env` da; Exc
 2. BotFather'da Mini App sozlanadi — mahsulot havolalari (`t.me/korea_cosmeticsbot?startapp=p_12`) uchun.
 3. Bot adminlari ro'yxati hozir bo'sh: dashboard'dan qo'shiladi (Telegram ID — botdagi `/id`).
 4. Ishga tushirishdan oldin demo mahsulotlar va test buyurtmalar o'chiriladi, haqiqiy katalog kiritiladi.
-5. Frontendchining qolgan so'rovlari (README, 2–9-bandlar) va ixtiyoriy ishlar: xususiyat filtrlari, ro'yxatdan
-   o'tish manzilini ham bot orqali olish.
+5. Frontendchining so'rovlari bajarilgan; 8-band (like va savat ro'yxatdan o'tmasdan) — buyurtmachi qarori.
+   Ixtiyoriy: xususiyat filtrlari, ro'yxatdan o'tish manzilini ham bot orqali olish.
 
 **Qabul qilingan taxminlar:** narx — so'mda, 2 xona kasr bilan; ilova, panel va bot — faqat o'zbekcha;
 video — mahsulotga 3 tagacha, 10 daqiqagacha; sotib olish balli faqat yetkazilganda; mijoz faqat "yangi" buyurtmani
@@ -139,7 +139,7 @@ bekor qiladi; lokatsiya — xaritadagi nuqta (uy, xonadon — izohda); guruh tug
 | Katalog | `GET /categories`, `GET /brands`, `GET /products`, `GET /products/filters` | filtr: `category_id, brand_ids, price_min/max, discount_min, in_stock, collection_id, sort` |
 | Qidiruv | `GET /products?q=`; `GET /me/searches`, `DELETE /me/searches` | yozish to'xtagach (~0,5 s) yuboriladi — har harfda emas |
 | Mahsulot | `GET /products/{id}`, `GET /products/{id}/similar` | rang tanlansa galereyada avval shu rangning mediasi; `stock: 0` — "Tugagan" |
-| Sevimlilar | `POST`/`DELETE /products/{id}/like`, `GET /me/likes` | 🔒 |
+| Sevimlilar | `POST`/`DELETE /products/{id}/like`, `GET /me/likes`; `GET /me/purchased` | 🔒 like; "Xaridlarim" — yetkazilganlar |
 | Sharhlar | `GET /products/{id}/reviews`; `POST /uploads/images` → `PUT /products/{id}/review` | 🔒 yozish; reyting 1–5, 3 tagacha rasm |
 | Savat | `GET /cart`, `PUT /cart/items/{variant_id}`, `POST /cart/select`, `DELETE /cart/items` | 🔒 qator = rang; `quantity: 0` — o'chirish |
 | Buyurtma | `POST /orders {comment, new_location}`, `GET /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel` | 🔒 to'lov yetkazilganda; bekor qilish faqat `new` |
@@ -162,6 +162,7 @@ ni ochadi → bot joylashuvni so'raydi → mijoz yuboradi va "🛍 Buyurtmaga qa
 | Buyurtmalar | X | `GET /admin/orders?status=&from=&to=&q=`, `GET`/`PATCH /admin/orders/{id}`, `POST /admin/orders/{id}/status` |
 | Mijozlar | X | `GET /admin/users?q=`, `GET /admin/users/{id}`, `POST .../block`, `.../unblock` |
 | Sharhlar | X | `GET /admin/reviews`, `POST .../hide`, `.../unhide`, `DELETE /admin/reviews/{id}` |
+| Sabablar | X | `GET /admin/cancel-reasons` — bekor qilish sabablari (guruh tugmalari bilan bir xil) |
 | Katalog | A | `/admin/categories`, `/admin/brands`, `/admin/products`, `POST /admin/products/{id}/variants`, `PATCH /admin/variants/{id}` |
 | Media | A | `POST /admin/media` (rasm darhol, video navbatga → `GET /admin/media/{id}` holati), `PUT /admin/products/{id}/media` — galereya |
 | Vitrina | A | `/admin/collections` (+ `PUT .../products`), `/admin/banners` |

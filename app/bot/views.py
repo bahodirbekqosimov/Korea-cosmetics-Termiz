@@ -6,10 +6,11 @@ import re
 from aiogram.filters.callback_data import CallbackData
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
-from app.bot.texts import ADMIN_NEW_ORDER, CANCEL_REASONS, money, t
+from app.bot.texts import ADMIN_NEW_ORDER, money, t
 from app.core.config import get_settings
 from app.core.timeutil import TASHKENT
 from app.models import Order, OrderStatus
+from app.models.orders import CANCEL_REASONS
 from app.services.excel import PAYMENT_NAMES
 
 _START_PAYLOAD = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
