@@ -1,0 +1,28 @@
+# Maxfiy: muhit sozlamalari, test hisoblari, kalitlar (namuna — .env.example)
+.env
+.env.*
+!.env.example
+*.local.txt
+*.pem
+*.key
+.claude/settings.local.json
+
+# Yuklangan fayllar va loglar
+media/
+*.log
+
+# Python, testlar, lint
+.venv/
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Muharrir va OS
+.idea/
+.vscode/
+.DS_Store
