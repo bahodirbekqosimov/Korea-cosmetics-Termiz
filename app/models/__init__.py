@@ -1,5 +1,6 @@
 """Barcha modellar shu yerdan import qilinadi (Alembic ham shu orqali ko'radi)."""
 
+from app.models.bot import BotAdmin, Broadcast, BroadcastStatus
 from app.models.catalog import (
     Brand,
     Category,
@@ -34,7 +35,10 @@ from app.models.users import Language, User
 __all__ = [
     "AuditLog",
     "Banner",
+    "BotAdmin",
     "Brand",
+    "Broadcast",
+    "BroadcastStatus",
     "CancelledBy",
     "CartItem",
     "Category",

@@ -1,6 +1,6 @@
 # Korea cosmetics Termiz — API shartnomasi
 
-Versiya 1.3 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md) ·
+Versiya 1.5 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md) ·
 Frontend vazifalari: [FRONTEND.md](FRONTEND.md)
 
 Prefiks `/api/v1`. Avtorizatsiya: `Authorization: Bearer <token>`. Mijoz so'rovlarida `Accept-Language: uz|ru`.
@@ -14,6 +14,7 @@ Xato: `{"code": "...", "detail": "..."}` (4-bo'lim). Belgilar: 🔒 — ro'yxatd
 ```json
 {"id": 1, "full_name": "Ali Valiyev", "username": "ali", "phone": "+998901234567",
  "phone2": "+998911112233", "location": {"latitude": 37.2242, "longitude": 67.2783},
+ "delivery_location": {"latitude": 37.2301, "longitude": 67.2897, "sent_at": "2026-12-12T09:40:00Z"},
  "photo_url": "https://t.me/i/userpic/320/ali.jpg", "language": "uz", "is_registered": true}
 ```
 
@@ -77,6 +78,11 @@ Ro'yxatdan o'tish (🔒 amaldan oldin, `is_registered = false` bo'lsa):
    so'rab, `phone` paydo bo'lganini tekshiradi.
 2. `PATCH /me` — `full_name`, `phone2`, `location` → `is_registered: true`.
 
+**Yetkazish manzili** (buyurtmada tanlanadi): ro'yxatdagi `location` yoki bot orqali yuborilgan yangi
+`delivery_location`. Yangisi uchun ilova `Telegram.WebApp.openTelegramLink("https://t.me/<bot>?start=location")`
+ni chaqiradi → bot joylashuvni so'raydi → mijoz yuboradi → `GET /me` da `delivery_location` paydo bo'ladi →
+`POST /orders {"new_location": true}`. Yangi manzil bitta buyurtmada ishlatiladi va `null` bo'ladi.
+
 Havola: `https://t.me/<bot>?startapp=p_12` (mahsulot), `o_1024` (buyurtma) — `initData.start_param` da;
 bot orqali (`/start p_12`) ochilganda Mini App manziliga `?start=p_12` qo'shiladi.
 
@@ -125,7 +131,7 @@ admin statistikasiga yozadi. Shuning uchun so'rovni har harfda emas, mijoz yozis
 | 🔒 `PUT /cart/items/{variant_id}` | `{quantity?: 0..99, is_selected?}` | Cart; 0 — o'chiradi |
 | 🔒 `DELETE /cart/items?variant_ids=40&variant_ids=41` | — | Cart |
 | 🔒 `POST /cart/select` | `{is_selected}` | Cart — hammasini belgilash yoki belgini olib tashlash |
-| 🔒 `POST /orders` | `{comment?}` | 201 Order (profildagi ism, raqamlar, lokatsiya bilan) |
+| 🔒 `POST /orders` | `{comment?, new_location?}` | 201 Order: ism, raqamlar profildan; manzil — ro'yxatdagi (`new_location: false`) yoki bot orqali yuborilgan yangi (`true`) |
 | 🔒 `GET /orders`, `GET /orders/{id}` | — | ro'yxat / Order |
 | 🔒 `POST /orders/{id}/cancel` | `{reason?}` | Order, faqat `new` |
 
@@ -167,6 +173,8 @@ Hammasi `/admin` ostida, xodim tokeni bilan. **R**: **A** — faqat admin, **X**
 | `GET /admin/export/products` | A | `.xlsx`: har rang — bitta qator (nofaollari ham) |
 | `GET /admin/export/orders` | A | `status, from, to, q` (ro'yxat filtri kabi) → `.xlsx` |
 | `POST /admin/import/products` | A | multipart `file` (.xlsx, ≤ 5 MB, ≤ 5000 qator), `?dry_run=true` → `{rows, stock_changed, price_changed, applied}` |
+| `GET /admin/bot-admins`; `POST`; `DELETE /{id}` | A | `{telegram_id, name}` → `{id, telegram_id, name, created_at}`; botdagi `/admin` menyusi shularga ochiq. ID — botdagi `/id` |
+| `GET /admin/broadcasts`; `POST`; `POST /{id}/cancel` | A | POST `{text (≤ 4096, rasm bilan ≤ 1024), image_id?}` → `{id, text, image, from_bot, status: pending/sending/done/cancelled, total, sent, failed, created_at, finished_at}` |
 
 ```json
 POST /admin/products
@@ -222,6 +230,7 @@ yetkazilganlar bo'yicha (`revenue` = `paid_amount` yig'indisi); `days` — har k
 | `self_action` | 409 | admin o'zini o'chirmoqchi yoki rolini pasaytirmoqchi |
 | `insufficient_stock` | 409 | omborda yetarli emas (`detail` da mahsulot, rang va mavjud son) |
 | `cart_empty`, `too_many_active_orders` | 409 | savatda tanlangan mahsulot yo'q / faol buyurtmalar ≥ 2 |
+| `location_required` | 409 | `new_location: true`, lekin yangi manzil bot orqali yuborilmagan |
 | `invalid_transition` | 409 | buyurtma holatini bunday o'zgartirib bo'lmaydi |
 | `video_limit` | 409 | mahsulotda 3 tadan ortiq video |
 | `file_too_large` | 413 | fayl hajmi (yoki Excel qatorlari soni) chegaradan katta |

@@ -23,6 +23,22 @@ TEXTS: dict[str, dict[str, str]] = {
         "uz": "Raqamni qabul qilib bo'lmadi. Qaytadan urinib ko'ring.",
         "ru": "Не удалось принять номер. Попробуйте ещё раз.",
     },
+    "ask_location": {
+        "uz": "📍 Buyurtma qayerga yetkazilsin?\nTugma orqali hozirgi joylashuvingizni yuboring "
+        "yoki boshqa joy uchun 📎 → «Joylashuv» bo'limida xaritadan nuqtani tanlang.",
+        "ru": "📍 Куда доставить заказ?\nОтправьте текущее местоположение кнопкой ниже или "
+        "выберите другую точку на карте: 📎 → «Геопозиция».",
+    },
+    "send_location": {"uz": "📍 Joylashuvni yuborish", "ru": "📍 Отправить геопозицию"},
+    "location_saved": {
+        "uz": "✅ Manzil qabul qilindi. Buyurtmada «Yangi manzil»ni tanlang.",
+        "ru": "✅ Адрес принят. При оформлении заказа выберите «Новый адрес».",
+    },
+    "back_to_order": {
+        "uz": "Buyurtmani davom ettirish uchun ilovaga qayting 👇",
+        "ru": "Вернитесь в приложение, чтобы продолжить заказ 👇",
+    },
+    "open_order": {"uz": "🛍 Buyurtmaga qaytish", "ru": "🛍 Вернуться к заказу"},
     "help": {
         "uz": "Do'konni ochish uchun tugmani bosing 👇",
         "ru": "Нажмите кнопку, чтобы открыть магазин 👇",
@@ -32,8 +48,9 @@ TEXTS: dict[str, dict[str, str]] = {
         "ru": "✅ Ваш заказ #{id} подтверждён. Скоро доставим.",
     },
     "order_delivering": {
-        "uz": "🚚 #{id} buyurtmangiz yo'lda. To'lov — kuryerga, naqd yoki karta orqali.",
-        "ru": "🚚 Ваш заказ #{id} в пути. Оплата курьеру — наличными или картой.",
+        "uz": "🚚 #{id} buyurtmangiz qabul qilindi va yetkazilmoqda. To'lov — kuryerga, naqd yoki "
+        "karta orqali.",
+        "ru": "🚚 Ваш заказ #{id} принят и уже в пути. Оплата курьеру — наличными или картой.",
     },
     "order_delivered": {
         "uz": "🎉 #{id} buyurtmangiz yetkazildi. Xaridingiz uchun rahmat!",
@@ -44,7 +61,22 @@ TEXTS: dict[str, dict[str, str]] = {
         "ru": "❌ Ваш заказ #{id} отменён.{reason}",
     },
     "reason": {"uz": "\nSabab: {text}", "ru": "\nПричина: {text}"},
+    "restock": {
+        "uz": "🔔 Siz yoqtirgan «{name}» yana sotuvda!",
+        "ru": "🔔 Товар из избранного «{name}» снова в продаже!",
+    },
+    "view_product": {"uz": "🛍 Ko'rish", "ru": "🛍 Посмотреть"},
+    "your_id": {"uz": "🆔 Telegram ID raqamingiz: {id}", "ru": "🆔 Ваш Telegram ID: {id}"},
 }
+
+# Guruhdagi "Bekor qilish" sabablari (tartibi tugma raqami bilan bog'liq — oxiriga qo'shing)
+CANCEL_REASONS = (
+    "Masofa uzoq",
+    "Mahsulot tugagan",
+    "Buyurtmada xatolik bor",
+    "Mijoz javob bermadi",
+    "Mijoz rad etdi",
+)
 
 # Admin guruhi uchun (o'zbekcha)
 ADMIN_NEW_ORDER = (

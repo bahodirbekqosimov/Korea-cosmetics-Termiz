@@ -1,4 +1,4 @@
-"""Bot: /start, telefon qabul qilish va raqamni tekshirish."""
+"""Bot: /start, telefon va yetkazish manzilini qabul qilish, raqamni tekshirish."""
 
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -18,8 +18,10 @@ def tg_user(user_id: int = 5001, language_code: str = "ru") -> SimpleNamespace:
     )
 
 
-def message(user: SimpleNamespace, contact: SimpleNamespace | None = None) -> SimpleNamespace:
-    return SimpleNamespace(from_user=user, contact=contact, answer=AsyncMock())
+def message(
+    user: SimpleNamespace, contact: SimpleNamespace | None = None, **extra
+) -> SimpleNamespace:
+    return SimpleNamespace(from_user=user, contact=contact, answer=AsyncMock(), **extra)
 
 
 def contact(user_id: int, phone: str) -> SimpleNamespace:
@@ -79,6 +81,27 @@ async def test_phone_moves_to_new_account():
     await handlers.contact(message(new, contact(2, "+998901234567")))
     assert (await get_user(1)).phone is None
     assert (await get_user(2)).phone == "+998901234567"
+
+
+async def test_location_request_and_new_delivery_location():
+    tg = tg_user(language_code="uz")
+    msg = message(tg)
+    await handlers.start(msg, SimpleNamespace(args="location"))
+    assert answers(msg)[0].startswith("📍 Buyurtma qayerga yetkazilsin?")
+    button = msg.answer.await_args_list[0].kwargs["reply_markup"].keyboard[0][0]
+    assert button.request_location is True
+
+    point = SimpleNamespace(latitude=37.2301, longitude=67.2897)
+    msg = message(tg, location=point)
+    await handlers.location(msg)
+    user = await get_user(tg.id)
+    assert (
+        user.delivery_location["latitude"] == 37.2301 and user.location is None
+    )  # ro'yxatdagi emas
+    saved, back = answers(msg)
+    assert saved.startswith("✅ Manzil qabul qilindi") and back.startswith("Buyurtmani davom")
+    shop = msg.answer.await_args_list[1].kwargs["reply_markup"]
+    assert shop.inline_keyboard[0][0].web_app.url == "https://shop.example.uz?start=checkout"
 
 
 async def test_fallback_answers_with_shop_button():

@@ -2,8 +2,8 @@
 
 from fastapi import APIRouter
 
-from app.api.admin import catalog, orders, products, reports, showcase, staff
+from app.api.admin import bot, catalog, orders, products, reports, showcase, staff
 
 router = APIRouter(prefix="/admin")
-for module in (staff, catalog, products, showcase, orders, reports):
+for module in (staff, catalog, products, showcase, orders, reports, bot):
     router.include_router(module.router)

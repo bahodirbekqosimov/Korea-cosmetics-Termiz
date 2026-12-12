@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError, user_blocked
 from app.core.redis import rate_limit
 from app.core.security import create_token, parse_init_data
+from app.core.timeutil import now
 from app.models import Language, User
 from app.services.phones import normalize_phone
 
@@ -89,5 +90,16 @@ async def save_phone(db: AsyncSession, tg: TelegramProfile, phone: str) -> User:
     user.phone = phone
     if user.phone2 == phone:
         user.phone2 = None
+    await db.commit()
+    return user
+
+
+async def save_delivery_location(
+    db: AsyncSession, tg: TelegramProfile, latitude: float, longitude: float
+) -> User:
+    """Botga yuborilgan joylashuv — keyingi buyurtmaning yangi manzili (ro'yxatdagi o'zgarmaydi)."""
+    user = await upsert_user(db, tg)
+    user.delivery_latitude, user.delivery_longitude = latitude, longitude
+    user.delivery_location_at = now()
     await db.commit()
     return user

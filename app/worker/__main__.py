@@ -1,7 +1,8 @@
 """Fon jarayoni: `python -m app.worker`.
 
 - har kuni 00:00 da (Toshkent) va ishga tushganda TOP ballni qayta hisoblaydi;
-- videolarni navbat bo'yicha HLS'ga aylantiradi (app/worker/video.py).
+- videolarni navbat bo'yicha HLS'ga aylantiradi (app/worker/video.py);
+- e'lonlarni yuboradi va sevimli mahsulot sotuvga qaytganini xabar qiladi (app/worker/notify.py).
 """
 
 import asyncio
@@ -10,7 +11,7 @@ import logging
 from app.core.db import SessionLocal
 from app.core.timeutil import next_tashkent_midnight, now
 from app.services.popularity import recompute_scores
-from app.worker import video
+from app.worker import notify, video
 
 logger = logging.getLogger("worker")
 RETRY_SECONDS = 60
@@ -31,7 +32,7 @@ async def daily_scores() -> None:
 
 async def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-    await asyncio.gather(daily_scores(), video.run_forever())
+    await asyncio.gather(daily_scores(), video.run_forever(), notify.run_forever())
 
 
 if __name__ == "__main__":

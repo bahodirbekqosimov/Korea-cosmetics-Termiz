@@ -68,6 +68,7 @@ class Order(Base):
     staff_note: Mapped[str | None] = mapped_column(Text)
     cancel_reason: Mapped[str | None] = mapped_column(Text)
     cancelled_by: Mapped[str | None] = mapped_column(String(8))
+    admin_message_id: Mapped[int | None] = mapped_column(BigInteger)  # guruhdagi xabar
     created_at: Mapped[CreatedAt]
     confirmed_at: Mapped[datetime | None]
     delivering_at: Mapped[datetime | None]

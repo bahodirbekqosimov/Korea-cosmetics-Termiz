@@ -44,8 +44,9 @@ async def change_status(
     order_id: int, body: StatusIn, staff: CurrentStaff, db: DbSession, tasks: BackgroundTasks
 ) -> AdminOrderOut:
     """new → confirmed → delivering → delivered; faol holatdan → cancelled (sabab bilan)."""
-    order = await orders.change_status(db, staff, order_id, body)
+    order = await orders.change_status(db, order_id, body, staff.id)
     tasks.add_task(sender.order_status_changed, order.id)
+    tasks.add_task(sender.refresh_order_message, order.id, staff.full_name)
     return await orders.admin_order_out(db, order)
 
 

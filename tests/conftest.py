@@ -167,8 +167,11 @@ async def admin(staff_token: Callable) -> dict[str, str]:
 
 @pytest.fixture
 def messages(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
-    """Telegram'ga ketadigan xabarlar (chat_id, matn); admin guruhi — -100."""
-    send = AsyncMock()
+    """Telegram'ga ketadigan xabarlar (chat_id, matn, tugmalar); admin guruhi — -100.
+    Tahrirlangan xabarlar — `messages.edits` (chat_id, message_id, matn, tugmalar)."""
+    send = AsyncMock(return_value=555)  # yuborilgan xabar raqami
+    send.edits = AsyncMock()
     monkeypatch.setattr(sender, "send", send)
+    monkeypatch.setattr(sender, "edit", send.edits)
     monkeypatch.setattr(get_settings(), "admin_chat_id", -100)
     return send

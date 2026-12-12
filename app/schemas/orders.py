@@ -49,6 +49,10 @@ class CartOut(BaseModel):
 
 class OrderIn(BaseModel):
     comment: Comment | None = None
+    new_location: bool = Field(
+        default=False,
+        description="true — bot orqali yuborilgan yangi manzilga; false — ro'yxatdagi manzilga",
+    )
 
 
 class CancelIn(BaseModel):

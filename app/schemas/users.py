@@ -1,5 +1,6 @@
 """Mijoz: Telegram orqali kirish, profil va ro'yxatdan o'tish."""
 
+from datetime import datetime
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
@@ -15,6 +16,12 @@ class Location(BaseModel):
     longitude: float = Field(ge=-180, le=180)
 
 
+class SentLocation(Location):
+    """Bot orqali yuborilgan yangi yetkazish manzili."""
+
+    sent_at: datetime
+
+
 class TelegramAuthIn(BaseModel):
     init_data: str = Field(min_length=1, max_length=4096)
 
@@ -28,6 +35,7 @@ class MeOut(BaseModel):
     phone: str | None
     phone2: str | None
     location: Location | None
+    delivery_location: SentLocation | None
     photo_url: str | None
     language: Language
     is_registered: bool

@@ -20,6 +20,7 @@ async def test_login_creates_user_and_keeps_profile_edits(client, user_login):
         "phone": None,
         "phone2": None,
         "location": None,
+        "delivery_location": None,
         "photo_url": "https://t.me/i/a.jpg",
         "language": "uz",
         "is_registered": False,

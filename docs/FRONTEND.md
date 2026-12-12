@@ -1,6 +1,6 @@
 # Frontend uchun vazifalar — Korea cosmetics Termiz
 
-Versiya 1.0 · 2026-12-12 · API: `https://api.cosmetics.memortech.uz/api/v1` · Swagger (sinab ko'rish):
+Versiya 1.2 · 2026-12-12 · API: `https://api.cosmetics.memortech.uz/api/v1` · Swagger (sinab ko'rish):
 https://api.cosmetics.memortech.uz/docs · Maydonlar va xato kodlari: [API.md](API.md) · Qoidalar: [SPEC.md](SPEC.md)
 
 Ikki ilova kerak: **Mini App** (xaridor, Telegram ichida) va **admin panel** (brauzer; admin va operator).
@@ -99,10 +99,17 @@ Like, savatga qo'shish, buyurtma yoki sharh bosilganda `user.is_registered == fa
 - `available_qty: 0` → "Tugagan" (buyurtmaga kirmaydi). Narx doim joriy. "Yetkazib berish: Surxondaryo bo'ylab bepul".
 
 ### Vazifa 7. Buyurtma 🔒
-- Rasmiylashtirish: ism, ikki raqam, lokatsiya (`GET /me`, o'zgartirish — `PATCH /me`), izoh (≤ 500 belgi,
-  masalan "3-qavat, 12-xonadon"), "To'lov — yetkazilganda, naqd yoki karta orqali".
-- `POST /orders` `{"comment"}` → 201 Order (ism, raqamlar va lokatsiya profildan olinadi). Xatolar: `cart_empty`,
-  `too_many_active_orders` (bir vaqtda ≤ 2 ta faol buyurtma), `insufficient_stock`, `rate_limited` (soatiga 5 ta).
+- Rasmiylashtirish: ism, ikki raqam (`GET /me`), izoh (≤ 500 belgi, masalan "3-qavat, 12-xonadon"),
+  "To'lov — yetkazilganda, naqd yoki karta orqali".
+- **"Qayerga yetkazilsin?"** — ikki tanlov:
+  - "🏠 Ro'yxatdan o'tgan manzilim" — `user.location` (xarita ko'rinishi) → `new_location: false`;
+  - "📍 Yangi joylashuv" — `Telegram.WebApp.openTelegramLink("https://t.me/korea_cosmeticsbot?start=location")`:
+    bot "📍 Joylashuvni yuborish" tugmasini beradi (boshqa joy — 📎 → «Joylashuv» → xaritadan), mijoz yuboradi va
+    bot javobidagi "🛍 Buyurtmaga qaytish" bilan ilovaga qaytadi (`?start=checkout`). Ilova `GET /me` ni har 2 s
+    so'rab, `delivery_location` (`latitude, longitude, sent_at`) paydo bo'lganini kutadi → `new_location: true`.
+- `POST /orders` `{"comment", "new_location"}` → 201 Order. Xatolar: `cart_empty`, `location_required` (yangi
+  manzil yuborilmagan), `too_many_active_orders` (bir vaqtda ≤ 2 ta faol buyurtma), `insufficient_stock`,
+  `rate_limited` (soatiga 5 ta). Yangi manzil bitta buyurtmada ishlatiladi va `null` bo'ladi.
 - Buyurtmalarim: `GET /orders` → `{items: [{id, status, total, items_count, created_at}], total}`;
   batafsil — `GET /orders/{id}`.
 - Bekor qilish — faqat `status = new`: `POST /orders/{id}/cancel` `{"reason"}`.
@@ -180,6 +187,16 @@ qidiruv tarixini tozalash.
 - Audit: `GET /admin/audit?staff_id=&entity=&entity_id=&from=&to=` — kim, qachon, nima qildi.
 - Xodimlar: `GET /admin/staff`, `POST` `{username, full_name, role, password}`,
   `PATCH /admin/staff/{id}` `{full_name, role, is_active, password}`.
+
+### Vazifa 15. Bot va e'lonlar — A
+- **Bot adminlari:** `GET /admin/bot-admins`, `POST` `{telegram_id, name}`, `DELETE /admin/bot-admins/{id}`.
+  Ular botda `/admin` menyusidan hisobot, Excel fayllar va e'lon yuborishni oladi. Formada izoh: "Telegram ID ni
+  botga `/id` yozib bilib olasiz".
+- **E'lonlar:** `POST /admin/broadcasts` `{text, image_id}` (rasm — avval `POST /admin/media`) → navbatga.
+  Ro'yxat `GET /admin/broadcasts` — holat (`pending` → `sending` → `done` / `cancelled`) va `sent / total`
+  progressi (`sending` paytida har 5 s yangilash); botdan yuborilganlari `from_bot: true`.
+  To'xtatish — `POST /admin/broadcasts/{id}/cancel`.
+- Buyurtmalarni operator Telegram guruhidagi tugmalar bilan ham boshqaradi — panel shu holatni ko'rsatadi.
 
 ## 3. Biz uchun muhim (frontend tomonidan kerak)
 

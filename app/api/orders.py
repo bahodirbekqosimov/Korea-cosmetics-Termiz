@@ -50,8 +50,9 @@ async def select_cart(body: CartSelectIn, user: RegisteredUser, db: DbSession) -
 async def place_order(
     body: OrderIn, user: RegisteredUser, db: DbSession, tasks: BackgroundTasks
 ) -> OrderOut:
-    """Savatdagi tanlangan qatorlardan; ism, raqamlar va lokatsiya profildan olinadi."""
-    order = await orders.place_order(db, user, body.comment)
+    """Savatdagi tanlangan qatorlardan; ism va raqamlar profildan. Manzil — ro'yxatdagi
+    lokatsiya yoki (`new_location: true`) bot orqali yuborilgan yangi joylashuv."""
+    order = await orders.place_order(db, user, body.comment, body.new_location)
     tasks.add_task(sender.new_order, order.id)
     return await orders.order_out(db, order)
 
@@ -85,4 +86,5 @@ async def cancel_order(
 ) -> OrderOut:
     order = await orders.cancel_by_customer(db, user, order_id, body.reason)
     tasks.add_task(sender.cancelled_by_customer, order.id)
+    tasks.add_task(sender.refresh_order_message, order.id, "mijoz")
     return await orders.order_out(db, order)

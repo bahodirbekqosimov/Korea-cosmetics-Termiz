@@ -17,7 +17,6 @@ from app.models import (
     OrderStatus,
     Product,
     ProductVariant,
-    Staff,
     User,
 )
 from app.schemas.orders import AdminOrderOut, OrderOut, StatusIn
@@ -43,7 +42,10 @@ async def order_out[T: OrderOut](db: AsyncSession, order: Order, schema: type[T]
     return out
 
 
-async def place_order(db: AsyncSession, user: User, comment: str | None) -> Order:
+async def place_order(
+    db: AsyncSession, user: User, comment: str | None, new_location: bool = False
+) -> Order:
+    """Manzil: ro'yxatdagi lokatsiya yoki bot orqali yuborilgan yangi joylashuv (bir martalik)."""
     await rate_limit(f"order:{user.id}", limit=5, window=3600)
     await db.execute(select(func.pg_advisory_xact_lock(user.id)))
     active = select(func.count()).where(Order.user_id == user.id, Order.status.in_(ACTIVE))
@@ -57,6 +59,13 @@ async def place_order(db: AsyncSession, user: User, comment: str | None) -> Orde
     items = list(await db.scalars(selected))
     if not items:
         raise AppError(409, "cart_empty", "Savatda tanlangan mahsulot yo'q")
+    if new_location and user.delivery_location is None:
+        raise AppError(409, "location_required", "Yangi manzilni bot orqali yuboring")
+    latitude, longitude = (
+        (user.delivery_latitude, user.delivery_longitude)
+        if new_location
+        else (user.latitude, user.longitude)
+    )
     locked = select(ProductVariant).where(ProductVariant.id.in_([i.variant_id for i in items]))
     variants = {
         v.id: v for v in await db.scalars(locked.order_by(ProductVariant.id).with_for_update())
@@ -101,8 +110,8 @@ async def place_order(db: AsyncSession, user: User, comment: str | None) -> Orde
         full_name=user.full_name,
         phone=user.phone,
         phone2=user.phone2,
-        latitude=user.latitude,
-        longitude=user.longitude,
+        latitude=latitude,
+        longitude=longitude,
         comment=comment,
         items_total=items_total,
         discount=items_total - total,
@@ -111,6 +120,8 @@ async def place_order(db: AsyncSession, user: User, comment: str | None) -> Orde
         items=lines,
     )
     db.add(order)
+    if new_location:  # yangi manzil bir marta ishlatiladi
+        user.delivery_latitude = user.delivery_longitude = user.delivery_location_at = None
     await db.execute(delete(CartItem).where(CartItem.user_id == user.id, CartItem.is_selected))
     await db.commit()
     return order
@@ -153,7 +164,28 @@ async def cancel_by_customer(
     return order
 
 
-async def change_status(db: AsyncSession, staff: Staff, order_id: int, data: StatusIn) -> Order:
+async def accept(db: AsyncSession, order_id: int, by: dict) -> Order:
+    """Guruhdagi "Qabul qilish": yangi yoki tasdiqlangan buyurtma darhol yo'lga chiqadi."""
+    order = await _locked(db, order_id)
+    if order.status not in (OrderStatus.new, OrderStatus.confirmed):
+        detail = f"{order.status} holatidagi buyurtma qabul qilinmaydi"
+        raise AppError(409, "invalid_transition", detail)
+    moment = now()
+    order.confirmed_at = order.confirmed_at or moment
+    order.status, order.delivering_at = OrderStatus.delivering, moment
+    audit(db, None, "order.delivering", "order", order.id, by)
+    await db.commit()
+    return order
+
+
+async def change_status(
+    db: AsyncSession,
+    order_id: int,
+    data: StatusIn,
+    staff_id: int | None = None,
+    by: dict | None = None,
+) -> Order:
+    """Xodim (panel, `staff_id`) yoki guruhdagi tugma (`by` — Telegram foydalanuvchisi)."""
     order = await _locked(db, order_id)
     target = data.status
     if target not in TRANSITIONS.get(OrderStatus(order.status), set()):
@@ -174,7 +206,7 @@ async def change_status(db: AsyncSession, staff: Staff, order_id: int, data: Sta
     if target != OrderStatus.cancelled:
         order.status = target
         setattr(order, f"{target}_at", now())
-    audit(db, staff.id, f"order.{target}", "order", order.id)
+    audit(db, staff_id, f"order.{target}", "order", order.id, by)
     await db.commit()
     return order
 

@@ -97,6 +97,7 @@ class Product(Base):
     rating_avg: Mapped[Decimal] = mapped_column(Numeric(3, 2), server_default=text("0"))
     rating_count: Mapped[int] = mapped_column(server_default=text("0"))
     is_active: Mapped[bool] = mapped_column(server_default=true())
+    sold_out_at: Mapped[datetime | None]  # tugagan payti (worker belgilaydi, qaytsa — xabar)
     created_at: Mapped[CreatedAt]
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 

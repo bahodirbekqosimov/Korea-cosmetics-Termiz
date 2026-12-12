@@ -6,7 +6,7 @@ import logging
 from aiogram import Bot, Dispatcher
 from aiogram.types import MenuButtonWebApp, WebAppInfo
 
-from app.bot.handlers import router
+from app.bot import admin, group, handlers
 from app.bot.texts import t
 from app.core.config import get_settings
 
@@ -26,7 +26,8 @@ async def main() -> None:
     logging.basicConfig(level=logging.INFO)
     bot = Bot(token)
     dispatcher = Dispatcher()
-    dispatcher.include_router(router)
+    # tartib muhim: admin menyusi va guruh tugmalari mijoz handlerlaridan (fallback) oldin
+    dispatcher.include_routers(admin.router, group.router, handlers.router)
     dispatcher.startup.register(set_menu_button)
     await dispatcher.start_polling(bot)
 

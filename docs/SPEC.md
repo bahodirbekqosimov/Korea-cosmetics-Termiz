@@ -1,6 +1,6 @@
 # Korea cosmetics Termiz — backend spetsifikatsiyasi
 
-Versiya 1.3 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz · API shartnomasi: [API.md](API.md) · Kod qoidalari: [../CLAUDE.md](../CLAUDE.md)
+Versiya 1.5 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz · API shartnomasi: [API.md](API.md) · Kod qoidalari: [../CLAUDE.md](../CLAUDE.md)
 
 **Nima uchun kerak.** Sotuvchi Koreyadan kosmetika olib kelib sotadi. Ilova — uning onlayn do'koni: xaridor
 sotuvchiga murojaat qilmasdan mahsulotlarni ko'radi va buyurtma beradi. To'lov onlayn emas: mahsulot qo'liga
@@ -36,7 +36,7 @@ aiogram 3.x, Pillow, ffmpeg/ffprobe 8, openpyxl (Excel), PyJWT, pwdlib (argon2).
 |---|---|---|
 | `api` | `uvicorn app.main:app` | REST API; xabarlarni commit'dan keyin yuboradi (BackgroundTasks) |
 | `bot` | `python -m app.bot` | aiogram polling: `/start`, kontakt qabul qilish |
-| `worker` | `python -m app.worker` | videoni ishlash; har kuni 00:00 da TOP ballni qayta hisoblash |
+| `worker` | `python -m app.worker` | videoni ishlash; 00:00 da TOP ballni qayta hisoblash; e'lonlar va "yana sotuvda" xabarlari |
 
 ```
 app/
@@ -79,7 +79,7 @@ tarixi) — u ishlamasa asosiy amal buzilmaydi. Navbat kutubxonasi yo'q: worker 
 
 | Jadval | Asosiy ustunlar |
 |---|---|
-| `users` | telegram_id UNIQUE, full_name, username, phone UNIQUE NULL, phone2 NULL, latitude NULL, longitude NULL, photo_url NULL, language, is_blocked, created_at, last_seen_at |
+| `users` | telegram_id UNIQUE, full_name, username, phone UNIQUE NULL, phone2 NULL, latitude NULL, longitude NULL, delivery_latitude NULL, delivery_longitude NULL, delivery_location_at NULL (bot orqali yuborilgan yangi manzil), photo_url NULL, language, is_blocked, created_at, last_seen_at |
 | `staff` | username UNIQUE, full_name, password_hash, role, is_active, token_version, created_at |
 | `media` | kind (`image`/`video`), status (`pending`/`processing`/`ready`/`failed`), width, height, duration_sec, error, created_at |
 | `categories` | parent_id NULL, name, image_id NULL → media, sort_order, is_active |
@@ -89,7 +89,8 @@ tarixi) — u ishlamasa asosiy amal buzilmaydi. Navbat kutubxonasi yo'q: worker 
 | `product_media` | media_id PK, product_id, variant_id NULL, sort_order — mahsulot galereyasi |
 | `audit_log` | staff_id, action, entity, entity_id, details JSONB, created_at |
 | 3-bosqich | `likes`, `product_daily_stats`, `reviews`, `collections`, `collection_products`, `banners`; `products` ga popularity_score, rating_avg, rating_count |
-| 4-bosqich | `cart_items`; `orders` (user_id, status, full_name, phone, phone2, latitude, longitude, comment, items_total, discount, total, payment_method, paid_amount, courier_name, staff_note, cancel_reason, cancelled_by, holat vaqtlari); `order_items` |
+| 4-bosqich | `cart_items`; `orders` (user_id, status, full_name, phone, phone2, latitude, longitude, comment, items_total, discount, total, payment_method, paid_amount, courier_name, staff_note, cancel_reason, cancelled_by, admin_message_id, holat vaqtlari); `order_items` |
+| Bot | `bot_admins` (telegram_id UNIQUE, name); `broadcasts` (text, image_id, source_chat_id/message_id, status, total, sent, failed, last_user_id, staff_id, telegram_id); `products.sold_out_at` |
 
 Indekslar: `products USING gin (search_text gin_trgm_ops)`, `products(category_id)`, `products(brand_id)`,
 `brands(lower(name)) UNIQUE`, `product_variants(product_id, lower(color)) UNIQUE`, `product_media(product_id)`.
@@ -140,6 +141,11 @@ Indekslar: `products USING gin (search_text gin_trgm_ops)`, `products(category_i
 - `POST /orders` bitta tranzaksiyada: `pg_advisory_xact_lock(user_id)`; faol buyurtmalar < 2; tanlangan va mavjud
   qatorlar; variantlar `FOR UPDATE` → qoldiq yetmasa `insufficient_stock`; qoldiq kamayadi; profil nusxasi
   (`full_name`, `phone`, `phone2`, lokatsiya) va `comment` buyurtmaga yoziladi; qatorlar savatdan o'chadi.
+- **Manzil** — har buyurtmaning o'z lokatsiyasi. Mini App "Qayerga yetkazilsin?" deb so'raydi:
+  ro'yxatdagi manzil (`new_location: false`) yoki yangi joylashuv (`true`). Yangisi bot orqali keladi: ilova
+  `t.me/<bot>?start=location` ni ochadi → bot "📍 Joylashuvni yuborish" tugmasini beradi (boshqa joy — 📎 →
+  xaritadan) → `users.delivery_*` ga yoziladi. U bitta buyurtmada ishlatiladi va o'chadi; ro'yxatdagi manzil
+  o'zgarmaydi. Yangisi yuborilmagan bo'lsa — 409 `location_required`.
 
 ```
 new ──► confirmed ──► delivering ──► delivered
@@ -169,7 +175,19 @@ Fayllar `MEDIA_ROOT` da; production'da nginx `MEDIA_BASE_URL` orqali beradi, lok
 
 - `/start [payload]` → mijozni yaratadi yoki yangilaydi, "🛍 Do'konni ochish" (web_app) tugmasi; telefon yo'q
   bo'lsa "📱 Raqamni yuborish" tugmasi. Kontakt faqat o'ziniki qabul qilinadi.
-- Xabarlar (4-bosqich): mijozga — holat o'zgarishi; `ADMIN_CHAT_ID` guruhiga — yangi buyurtma.
+- `/start location` → "📍 Joylashuvni yuborish" tugmasi; har qanday joylashuv xabari (tugma, 📎 xarita) —
+  keyingi buyurtmaning yangi manzili, javobda "🛍 Buyurtmaga qaytish" (Mini App `?start=checkout`).
+- **Admin guruhi** (`ADMIN_CHAT_ID`): yangi buyurtma "✅ Qabul qilish / ❌ Bekor qilish" tugmalari bilan keladi.
+  Qabul qilinsa — `delivering` ("qabul qilindi, yetkazilmoqda"), tugmalar "💵 Yetkazildi — naqd / 💳 — karta"
+  ga almashadi (`delivered`, to'lov turi bilan). "Bekor qilish" — tayyor sabablar ro'yxati (`CANCEL_REASONS`) va
+  "⬅️ Orqaga". Xabar matnida holat qatori yangilanadi (panelda o'zgartirilsa ham); kim bosgani — auditda.
+  Tugmalar faqat shu guruhdan qabul qilinadi; bir vaqtda bosilsa, ikkinchisi "holati o'zgargan" deb oladi.
+- **Mijozga xabarlar:** buyurtma holati; sevimli mahsulot yana sotuvda (worker 5 daqiqada tekshiradi:
+  tugaganiga `sold_out_at`, qaytsa — yoqtirganlarga "🔔 ... yana sotuvda"); e'lonlar.
+- **E'lon:** dashboard'dan (`POST /admin/broadcasts`: matn, rasm) yoki botdan. Worker bloklanmagan mijozlarga
+  ~20 xabar/s yuboradi, to'xtasa `last_user_id` dan davom etadi; bekor qilish mumkin.
+- **Bot adminlari** (dashboard'da qo'shiladi: Telegram ID — botdagi `/id`): `/admin` menyusi — "📊 Hisobot",
+  "📦 Mahsulotlar (Excel)", "🧾 Buyurtmalar (Excel)", "📢 E'lon yuborish" (istalgan xabar → tasdiq → navbat).
 
 ## 11. Hisobot, Excel va audit (6-bosqich, faqat `admin`)
 
@@ -211,6 +229,7 @@ Fayllar `MEDIA_ROOT` da; production'da nginx `MEDIA_BASE_URL` orqali beradi, lok
 | 4 ✅ | Savat va buyurtma | savat, qoldiq, buyurtma, holatlar, bot xabarlari, admin buyurtmalar, bloklash |
 | 5 ✅ | Video | yuklash, worker ffmpeg HLS, stream |
 | 6 ✅ | Admin qo'shimchalari | hisobotlar, audit ro'yxati, Excel eksport va import (qoldiq, narx), qidiruv tarixi. Xususiyat filtrlari — buyurtmachi so'rasa |
+| 6.1 ✅ | Bot boshqaruvi | buyurtma manzili (bot orqali), guruh tugmalari, e'lonlar, "yana sotuvda", bot adminlari va menyusi |
 | 7 | Joylashtirish | test server ishlayapti: https://api.cosmetics.memortech.uz (docker, nginx, Let's Encrypt); production — buyurtmachi roziligidan keyin |
 
 Har bosqich oxirida: barcha testlar yashil, `ruff` toza, har bir fayl ≤ 300 qator.
@@ -224,3 +243,5 @@ Har bosqich oxirida: barcha testlar yashil, `ruff` toza, har bir fayl ≤ 300 qa
 5. Mijoz faqat `new` buyurtmani bekor qiladi; bir vaqtda ≤ 2 ta faol buyurtma; tarkibni xodim o'zgartirmaydi.
 6. Lokatsiya — faqat nuqta (kenglik, uzunlik); uy, xonadon kabi tafsilot buyurtma izohida yoziladi.
 7. Excel import faqat mavjud ranglarning qoldig'i va narxini yangilaydi; hisobot va eksport — faqat admin.
+8. Guruh tugmalarini guruhning istalgan a'zosi bosadi (guruhga faqat xodimlar qo'shiladi). E'lon — barcha
+   bloklanmagan mijozlarga; botni hech ochmagan yoki bloklaganlarga yetmaydi (`failed`).

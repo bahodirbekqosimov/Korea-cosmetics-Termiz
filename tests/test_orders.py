@@ -1,10 +1,13 @@
 """Savat, buyurtma, holatlar, qoldiq, bot xabarlari va admin buyurtmalar."""
 
+from types import SimpleNamespace
+
 from conftest import API
 from factories import put, register, shop, stock
 
 from app.core.db import SessionLocal
 from app.models import Product
+from app.services.users import save_delivery_location
 
 
 async def test_cart(client, admin, user_login):
@@ -165,3 +168,33 @@ async def test_admin_orders_and_users(client, admin, user_login, messages):
     assert (await client.get(f"{API}/cart", headers=headers)).status_code == 403
     await client.post(f"{API}/admin/users/1/unblock", headers=admin)
     assert (await client.get(f"{API}/cart", headers=headers)).status_code == 200
+
+
+async def test_order_to_new_location(client, admin, user_login, messages):
+    v = await shop(client, admin)
+    headers = await register(client, user_login)
+    await put(client, headers, v["cream"], quantity=1)
+    response = await client.post(f"{API}/orders", json={"new_location": True}, headers=headers)
+    assert response.status_code == 409 and response.json()["code"] == "location_required"
+
+    tg = SimpleNamespace(
+        id=1001, first_name="Ali", last_name=None, username=None, language_code="uz"
+    )
+    async with SessionLocal() as db:
+        await save_delivery_location(db, tg, 37.25, 67.3)
+    me = (await client.get(f"{API}/me", headers=headers)).json()
+    assert me["delivery_location"]["latitude"] == 37.25 and me["delivery_location"]["sent_at"]
+    order = (
+        await client.post(f"{API}/orders", json={"new_location": True}, headers=headers)
+    ).json()
+    assert order["location"] == {"latitude": 37.25, "longitude": 67.3}
+    me = (await client.get(f"{API}/me", headers=headers)).json()
+    assert me["delivery_location"] is None and me["location"] == {
+        "latitude": 37.22,
+        "longitude": 67.27,
+    }
+
+    await put(client, headers, v["green"], quantity=1)
+    order = (await client.post(f"{API}/orders", json={}, headers=headers)).json()
+    assert order["location"] == {"latitude": 37.22, "longitude": 67.27}  # ro'yxatdagi manzil
+    assert "37.22,67.27" in messages.await_args.args[1]  # guruhga to'g'ri xarita havolasi
