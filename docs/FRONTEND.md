@@ -77,6 +77,8 @@ Like, savatga qo'shish, buyurtma yoki sharh bosilganda `user.is_registered == fa
 
 ### Vazifa 5. Mahsulot sahifasi
 - `GET /products/{id}` — token bilan yuboring (TOP reyting uchun ko'rish hisoblanadi).
+- **Soni:** `stock` — jami qoldiq (kartochkada ham bor: bosh sahifa, ro'yxatlar); rang tanlansa —
+  o'sha rangning `variants[].stock`.
 - **Ranglar** `variants: [{id, color, color_hex, stock}]` → rang doirachalari; birinchi mavjud rang tanlanadi;
   `stock: 0` → "Tugagan". Rangsiz mahsulotda bitta variant (`color: null`) — tanlov ko'rsatilmaydi.
 - **Galereya** `media`: avval tanlangan rangniki (`variant_id` = rang `id`), keyin umumiylari (`variant_id: null`).

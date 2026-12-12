@@ -19,11 +19,11 @@ Xato: `{"code": "...", "detail": "..."}` (4-bo'lim). Belgilar: 🔒 — ro'yxatd
 ```
 
 **ProductCard** (`old_price`, `image` — `null` bo'lishi mumkin; `is_liked` — token bilan so'ralganda;
-`colors` — 4 tagacha rang kodi; `default_variant_id` — "+" bir bosishda savatga, tugagan bo'lsa `null`)
+`stock` — jami qoldiq (faol ranglar); `colors` — 4 tagacha rang kodi; `default_variant_id` — "+" bir bosishda savatga, tugagan bo'lsa `null`)
 ```json
 {"id": 12, "name": "COSRX Snail 96 Mucin Essence, 100 ml", "brand": {"id": 3, "name": "COSRX"},
  "image": "/media/images/55/s.webp", "price": 189000, "old_price": 210000, "discount_percent": 10,
- "in_stock": true, "variants_count": 1, "rating_avg": 4.5, "rating_count": 12,
+ "in_stock": true, "stock": 14, "variants_count": 1, "rating_avg": 4.5, "rating_count": 12,
  "is_new": false, "is_liked": false, "colors": ["#C62828", "#EC407A"], "default_variant_id": 40}
 ```
 

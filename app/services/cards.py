@@ -93,6 +93,7 @@ def build_card(
         old_price=product.old_price,
         discount_percent=product.discount_percent,
         in_stock=product.in_stock,
+        stock=product.stock_total,
         variants_count=product.variants_count,
         rating_avg=float(product.rating_avg),
         rating_count=product.rating_count,

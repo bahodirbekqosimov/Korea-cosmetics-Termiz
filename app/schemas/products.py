@@ -158,6 +158,7 @@ class ProductCard(BaseModel):
     old_price: Money | None
     discount_percent: int
     in_stock: bool
+    stock: int  # faol ranglar qoldig'i jami (rangniki — mahsulot sahifasida variants[].stock)
     variants_count: int
     rating_avg: float
     rating_count: int
@@ -179,14 +180,12 @@ class ProductDetail(ProductCard):
 class AdminProductRow(ProductCard):
     category_id: int
     is_active: bool
-    stock: int  # faol ranglar qoldig'i jami
 
 
 class AdminProduct(ProductDetail):
     category_id: int
     brand_id: int
     is_active: bool
-    stock: int
     created_at: datetime
     updated_at: datetime
     variants: list[AdminVariantOut]

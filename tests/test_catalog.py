@@ -149,8 +149,10 @@ async def test_card_colors_and_default_variant(client, admin):
     plain = await create_product(client, admin, ids["face"], ids["missha"], "Krem")
     cards = {c["id"]: c for c in (await client.get(f"{API}/products")).json()["items"]}
     assert cards[tint["id"]]["colors"] == ["#C62828", "#EC407A", "#2E7D32"]
+    assert cards[tint["id"]]["stock"] == 7 and cards[plain["id"]]["stock"] == 5
     assert cards[tint["id"]]["default_variant_id"] == tint["variants"][1]["id"]  # birinchi mavjud
     assert cards[plain["id"]]["colors"] == []
     assert cards[plain["id"]]["default_variant_id"] == plain["variants"][0]["id"]
     detail = (await client.get(f"{API}/products/{tint['id']}")).json()
     assert detail["default_variant_id"] == tint["variants"][1]["id"] and len(detail["colors"]) == 3
+    assert detail["stock"] == 7  # 0 + 2 + 5
