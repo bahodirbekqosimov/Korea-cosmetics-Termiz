@@ -1,6 +1,7 @@
 # Korea cosmetics Termiz — API shartnomasi
 
-Versiya 1.3 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md)
+Versiya 1.3 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md) ·
+Frontend vazifalari: [FRONTEND.md](FRONTEND.md)
 
 Prefiks `/api/v1`. Avtorizatsiya: `Authorization: Bearer <token>`. Mijoz so'rovlarida `Accept-Language: uz|ru`.
 Pul — so'm, JSON son (2 xona kasrgacha). Vaqt — ISO 8601 (UTC). Katta ro'yxatlar: `?limit=20&offset=0` →
@@ -123,6 +124,7 @@ admin statistikasiga yozadi. Shuning uchun so'rovni har harfda emas, mijoz yozis
 | 🔒 `GET /cart` | — | Cart |
 | 🔒 `PUT /cart/items/{variant_id}` | `{quantity?: 0..99, is_selected?}` | Cart; 0 — o'chiradi |
 | 🔒 `DELETE /cart/items?variant_ids=40&variant_ids=41` | — | Cart |
+| 🔒 `POST /cart/select` | `{is_selected}` | Cart — hammasini belgilash yoki belgini olib tashlash |
 | 🔒 `POST /orders` | `{comment?}` | 201 Order (profildagi ism, raqamlar, lokatsiya bilan) |
 | 🔒 `GET /orders`, `GET /orders/{id}` | — | ro'yxat / Order |
 | 🔒 `POST /orders/{id}/cancel` | `{reason?}` | Order, faqat `new` |
@@ -141,7 +143,7 @@ Hammasi `/admin` ostida, xodim tokeni bilan. **R**: **A** — faqat admin, **X**
 | `DELETE /admin/media/{id}` | A | fayllari bilan; mahsulotning oxirgi mediasi bo'lsa `media_required` |
 | `GET /admin/categories`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{name, parent_id?, image_id?, sort_order?, is_active?}`; ro'yxat tekis, nofaollari bilan |
 | `GET /admin/brands`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{name, logo_id?, is_active?}`; DELETE faqat bo'sh bo'lsa |
-| `GET /admin/products` | A | `q, category_id, brand_id, is_active, limit, offset` → `{items: [AdminProduct], total}` |
+| `GET /admin/products` | A | `q, category_id, brand_id, is_active, limit, offset` → `{items: [ProductCard + category_id, is_active], total}` |
 | `POST /admin/products` | A | quyidagi tana → 201 AdminProduct |
 | `GET /admin/products/{id}`; `PATCH /admin/products/{id}` | A | PATCH `{name?, description?, category_id?, brand_id?, price?, old_price?, is_active?}` |
 | `POST /admin/products/{id}/variants`; `PATCH /admin/variants/{id}` | A | `{color?, color_hex?, stock?, is_active?}` |
