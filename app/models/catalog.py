@@ -144,6 +144,12 @@ _active_variant = (ProductVariant.product_id == Product.id) & ProductVariant.is_
 Product.in_stock = column_property(
     exists().where(_active_variant, ProductVariant.stock > 0).correlate_except(ProductVariant)
 )
+Product.stock_total = column_property(
+    select(func.coalesce(func.sum(ProductVariant.stock), 0))
+    .where(_active_variant)
+    .correlate_except(ProductVariant)
+    .scalar_subquery()
+)
 Product.variants_count = column_property(
     select(func.count(ProductVariant.id))
     .where(_active_variant)

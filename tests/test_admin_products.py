@@ -63,12 +63,16 @@ async def test_create_product_with_colors(client, admin):
     ("changes", "fragment"),
     [
         ({"media_ids": []}, "media_ids"),
-        ({"variants": [{"stock": 1}, {"color": "Qizil"}]}, "rang kerak"),
-        ({"variants": [{"color": "Qizil"}, {"color": "qizil"}]}, "takrorlanmasin"),
+        ({"variants": [{"stock": 1}, {"color": "Qizil", "stock": 1}]}, "rang kerak"),
+        (
+            {"variants": [{"color": "Qizil", "stock": 1}, {"color": "qizil", "stock": 1}]},
+            "takrorlanmasin",
+        ),
         ({"old_price": 189000}, "old_price"),
         ({"price": 10.555}, "price"),
         ({"category_id": 999}, "category_id"),
-        ({"variants": [{"color_hex": "red"}]}, "color_hex"),
+        ({"variants": [{"color_hex": "red", "stock": 1}]}, "color_hex"),
+        ({"variants": [{"color": "Qizil"}]}, "stock: Field required"),  # soni so'ralmasa — xato
     ],
 )
 async def test_create_product_validation(client, admin, changes, fragment):
@@ -117,7 +121,7 @@ async def test_variant_rules(client, admin):
     url = f"{API}/admin/products/{colored['id']}/variants"
     response = await client.post(url, json={"color": "Pushti", "stock": 3}, headers=admin)
     assert response.status_code == 201 and response.json()["variants_count"] == 3
-    response = await client.post(url, json={"color": "YASHIL"}, headers=admin)
+    response = await client.post(url, json={"color": "YASHIL", "stock": 1}, headers=admin)
     assert response.status_code == 422
 
     detail = (await client.get(f"{API}/admin/products/{colored['id']}", headers=admin)).json()
@@ -174,3 +178,6 @@ async def test_admin_products_by_ids(client, admin):
     params = {"ids": [first["id"], third["id"]]}
     body = (await client.get(f"{API}/admin/products", params=params, headers=admin)).json()
     assert body["total"] == 2 and {p["name"] for p in body["items"]} == {"Birinchi", "Uchinchi"}
+    assert [p["stock"] for p in body["items"]] == [5, 5]  # jami qoldiq ro'yxatda
+    detail = (await client.get(f"{API}/admin/products/{first['id']}", headers=admin)).json()
+    assert detail["stock"] == 5

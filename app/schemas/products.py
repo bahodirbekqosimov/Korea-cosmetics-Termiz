@@ -37,7 +37,7 @@ def check_colors(colors: Iterable[str | None]) -> None:
 class VariantIn(BaseModel):
     color: ColorName | None = None
     color_hex: ColorHex | None = None
-    stock: Stock = 0
+    stock: Stock = Field(description="Omborda nechta bor — majburiy")
 
 
 class VariantPatch(BaseModel):
@@ -179,12 +179,14 @@ class ProductDetail(ProductCard):
 class AdminProductRow(ProductCard):
     category_id: int
     is_active: bool
+    stock: int  # faol ranglar qoldig'i jami
 
 
 class AdminProduct(ProductDetail):
     category_id: int
     brand_id: int
     is_active: bool
+    stock: int
     created_at: datetime
     updated_at: datetime
     variants: list[AdminVariantOut]

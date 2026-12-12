@@ -1,6 +1,6 @@
 # Korea cosmetics Termiz — API shartnomasi
 
-Versiya 1.7 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md) ·
+Versiya 1.8 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md) ·
 Frontend vazifalari: [FRONTEND.md](FRONTEND.md)
 
 Prefiks `/api/v1`. Avtorizatsiya: `Authorization: Bearer <token>`. Til — faqat o'zbekcha (`language` doim `uz`).
@@ -151,10 +151,10 @@ Hammasi `/admin` ostida, xodim tokeni bilan. **R**: **A** — faqat admin, **X**
 | `DELETE /admin/media/{id}` | A | fayllari bilan; mahsulotning oxirgi mediasi bo'lsa `media_required` |
 | `GET /admin/categories`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{name, parent_id?, image_id?, sort_order?, is_active?}`; ro'yxat tekis, nofaollari bilan |
 | `GET /admin/brands`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{name, logo_id?, is_active?}`; DELETE faqat bo'sh bo'lsa |
-| `GET /admin/products` | A | `ids` (`ids=1&ids=2`, ≤ 100), `q, category_id, brand_id, is_active, limit, offset` → `{items: [ProductCard + category_id, is_active], total}` |
+| `GET /admin/products` | A | `ids` (`ids=1&ids=2`, ≤ 100), `q, category_id, brand_id, is_active, limit, offset` → `{items: [ProductCard + category_id, is_active, stock], total}`; `stock` — faol ranglar qoldig'i jami |
 | `POST /admin/products` | A | quyidagi tana → 201 AdminProduct |
 | `GET /admin/products/{id}`; `PATCH /admin/products/{id}` | A | PATCH `{name?, description?, category_id?, brand_id?, price?, old_price?, is_active?}` |
-| `POST /admin/products/{id}/variants`; `PATCH /admin/variants/{id}` | A | `{color?, color_hex?, stock?, is_active?}` |
+| `POST /admin/products/{id}/variants`; `PATCH /admin/variants/{id}` | A | POST `{color?, color_hex?, stock}` — `stock` majburiy; PATCH `{color?, color_hex?, stock?, is_active?}` |
 | `PUT /admin/products/{id}/media` | A | `{"items": [{"media_id": 55, "variant_id": null}]}` — galereya tartibi; ro'yxatda yo'qlari o'chadi |
 | `GET /admin/collections`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{title, image_id?, starts_at?, ends_at?, show_on_home?, sort_order?, is_active?}` |
 | `PUT /admin/collections/{id}/products` | A | `{"product_ids": [...]}` — tartib bilan, takrorlar olib tashlanadi |
@@ -187,6 +187,7 @@ POST /admin/products
               {"color": "Qizil", "color_hex": "#C62828", "stock": 5}],
  "media_ids": [55, 56, 57]}
 ```
+Har variantda `stock` (omborda nechta) **majburiy** — berilmasa 422. Rangsiz mahsulot: `"variants": [{"stock": 10}]`.
 `media_ids` — avval `POST /admin/media` bilan yuklangan, hali hech qayerga bog'lanmagan fayllar (umumiy bo'lib
 qo'shiladi; rangga bog'lash — `PUT .../media`). **AdminProduct** = ProductDetail + `category_id`, `brand_id`,
 `is_active`, `created_at`, `updated_at`; variant va mediada `is_active`/`status` bilan, nofaollari ham.

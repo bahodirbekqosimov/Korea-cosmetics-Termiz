@@ -1,6 +1,6 @@
 # Frontend uchun vazifalar — Korea cosmetics Termiz
 
-Versiya 1.4 · 2026-12-12 · API: `https://api.cosmetics.memortech.uz/api/v1` · Swagger (sinab ko'rish):
+Versiya 1.5 · 2026-12-12 · API: `https://api.cosmetics.memortech.uz/api/v1` · Swagger (sinab ko'rish):
 https://api.cosmetics.memortech.uz/docs · Maydonlar va xato kodlari: [API.md](API.md) · Qoidalar: [SPEC.md](SPEC.md)
 
 Ikki ilova kerak: **Mini App** (xaridor, Telegram ichida) va **admin panel** (brauzer; admin va operator).
@@ -164,7 +164,9 @@ qidiruv tarixini tozalash.
   ≤ 500 MB, ≤ 10 daqiqa) `pending` → `GET /admin/media/{id}` ni har 3–5 s so'rab, `ready` yoki `failed` (`error`)
   kutiladi. Katta fayl uchun yuklash foizi ko'rsatilsin.
 - Mahsulot yaratish: avval media yuklanadi → `POST /admin/products` `{name, description, category_id, brand_id,
-  price, old_price, is_active, variants: [{color, color_hex, stock}], media_ids}` (namuna — API.md).
+  price, old_price, is_active, variants: [{color, color_hex, stock}], media_ids}` (namuna — API.md). Har rangda
+  `stock` (soni) **majburiy**; rangsiz mahsulotda bitta variant `{"stock": N}` — formada "Soni" maydoni bo'lsin.
+  Ro'yxat va mahsulot sahifasida jami qoldiq — `stock`.
 - Tahrirlash: `PATCH /admin/products/{id}`; rang qo'shish — `POST /admin/products/{id}/variants`; rang, qoldiq yoki
   o'chirish (`is_active: false`) — `PATCH /admin/variants/{id}`. Mahsulot va rang o'chirilmaydi — nofaol qilinadi.
 - Galereya (tartib, rangga bog'lash, drag-and-drop): `PUT /admin/products/{id}/media`

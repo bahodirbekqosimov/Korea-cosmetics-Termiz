@@ -137,6 +137,7 @@ async def get_admin_product(db: AsyncSession, product_id: int) -> AdminProduct:
         category_id=product.category_id,
         brand_id=product.brand_id,
         is_active=product.is_active,
+        stock=product.stock_total,
         created_at=product.created_at,
         updated_at=product.updated_at,
     )
@@ -165,6 +166,7 @@ async def list_admin_products(
             **build_card(p, found.get(p.id)).model_dump(),
             category_id=p.category_id,
             is_active=p.is_active,
+            stock=p.stock_total,
         )
         for p in products
     ]
