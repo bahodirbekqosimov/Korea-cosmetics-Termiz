@@ -45,6 +45,8 @@ async def test_accept_and_deliver_from_group(client, admin, user_login, messages
     await place(client, admin, user_login)
     chat_id, text, markup = messages.await_args.args
     assert chat_id == -100 and "#1001" in text
+    assert "🛍 Mahsulotlar:\n• Lip Tint (Yashil) — 2 ta × 50 000 = 100 000 so'm" in text
+    assert "💰 Jami: 100 000 so'm · 2 dona" in text
     assert buttons(markup) == ["✅ Qabul qilish", "❌ Bekor qilish"]
     assert (await saved_order()).admin_message_id == 555
 

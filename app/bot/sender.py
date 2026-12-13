@@ -7,13 +7,14 @@ import logging
 from aiogram import Bot
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import InlineKeyboardMarkup
-from sqlalchemy import func, select, update
+from sqlalchemy import select, update
+from sqlalchemy.orm import selectinload
 
 from app.bot.texts import ADMIN_CUSTOMER_CANCELLED, t
 from app.bot.views import order_keyboard, order_text
 from app.core.config import get_settings
 from app.core.db import SessionLocal
-from app.models import Order, OrderItem, OrderStatus, User
+from app.models import Order, OrderStatus, User
 
 logger = logging.getLogger(__name__)
 
@@ -56,13 +57,13 @@ async def edit(
         await bot.session.close()
 
 
-async def _load(order_id: int) -> tuple[Order, User, int] | None:
+async def _load(order_id: int) -> tuple[Order, User] | None:
     async with SessionLocal() as db:
-        count = select(func.count(OrderItem.id)).where(OrderItem.order_id == Order.id)
         stmt = (
-            select(Order, User, count.scalar_subquery())
+            select(Order, User)
             .join(User, User.id == Order.user_id)
             .where(Order.id == order_id)
+            .options(selectinload(Order.items))
         )
         row = (await db.execute(stmt)).first()
     return tuple(row) if row else None
@@ -77,7 +78,7 @@ async def order_status_changed(order_id: int) -> None:
     loaded = await _load(order_id)
     if loaded is None or loaded[0].status == OrderStatus.new:
         return
-    order, user, _ = loaded
+    order, user = loaded
     params = {"id": str(order.id), "reason": _reason(order.cancel_reason)}
     await send(user.telegram_id, t(f"order_{order.status}", **params))
 
@@ -88,8 +89,8 @@ async def new_order(order_id: int) -> None:
     loaded = await _load(order_id)
     if chat_id is None or loaded is None:
         return
-    order, _, count = loaded
-    message_id = await send(chat_id, order_text(order, count), order_keyboard(order))
+    order = loaded[0]
+    message_id = await send(chat_id, order_text(order), order_keyboard(order))
     if message_id is not None:
         async with SessionLocal() as db:
             stmt = update(Order).where(Order.id == order_id).values(admin_message_id=message_id)
@@ -103,8 +104,8 @@ async def refresh_order_message(order_id: int, actor: str | None = None) -> None
     loaded = await _load(order_id)
     if chat_id is None or loaded is None or loaded[0].admin_message_id is None:
         return
-    order, _, count = loaded
-    text, keyboard = order_text(order, count, actor), order_keyboard(order)
+    order = loaded[0]
+    text, keyboard = order_text(order, actor), order_keyboard(order)
     await edit(chat_id, order.admin_message_id, text, keyboard)
 
 

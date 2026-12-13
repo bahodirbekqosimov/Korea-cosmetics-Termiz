@@ -82,7 +82,23 @@ def _status_line(order: Order, actor: str | None) -> str:
     return ""
 
 
-def order_text(order: Order, count: int, actor: str | None = None) -> str:
+MAX_ORDER_LINES = 30  # Telegram xabari 4096 belgidan oshmasin
+
+
+def _items(order: Order) -> str:
+    """`• Lip Tint (Qizil) — 3 ta × 59 000 = 177 000 so'm` — har bir qator alohida."""
+    lines = [
+        f"• {item.product_name}{f' ({item.color})' if item.color else ''} — {item.quantity} ta "
+        f"× {money(item.price)} = {money(item.price * item.quantity)} so'm"
+        for item in order.items[:MAX_ORDER_LINES]
+    ]
+    if (rest := len(order.items) - MAX_ORDER_LINES) > 0:
+        lines.append(f"… yana {rest} ta mahsulot")
+    return "\n".join(lines)
+
+
+def order_text(order: Order, actor: str | None = None) -> str:
+    """`order.items` yuklangan bo'lishi kerak."""
     panel = get_settings().admin_panel_url
     text = ADMIN_NEW_ORDER.format(
         id=order.id,
@@ -90,7 +106,8 @@ def order_text(order: Order, count: int, actor: str | None = None) -> str:
         phone=order.phone,
         phone2=f", {order.phone2}" if order.phone2 else "",
         total=money(order.total),
-        count=count,
+        items=_items(order),
+        units=sum(item.quantity for item in order.items),
         location=f"\n📍 {order.map_url}" if order.map_url else "",
         comment=f"\n💬 {order.comment}" if order.comment else "",
         link=f"{panel.rstrip('/')}/orders/{order.id}" if panel else "",

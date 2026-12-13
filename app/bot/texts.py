@@ -30,8 +30,8 @@ TEXTS: dict[str, str] = {
 
 # Admin guruhi uchun
 ADMIN_NEW_ORDER = (
-    "🆕 Yangi buyurtma #{id}\n👤 {name}\n📞 {phone}{phone2}\n💰 {total} so'm · {count} ta mahsulot"
-    "{location}{comment}\n{link}"
+    "🆕 Yangi buyurtma #{id}\n👤 {name}\n📞 {phone}{phone2}\n🛍 Mahsulotlar:\n{items}\n"
+    "💰 Jami: {total} so'm · {units} dona{location}{comment}\n{link}"
 )
 ADMIN_CUSTOMER_CANCELLED = "❌ Mijoz #{id} buyurtmani bekor qildi.{reason}"
 
