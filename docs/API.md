@@ -1,6 +1,6 @@
 # Korea cosmetics Termiz — API shartnomasi
 
-Versiya 1.8 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md) ·
+Versiya 1.9 · 2026-12-13 · Test server: https://api.cosmetics.memortech.uz (`/docs` — Swagger) · Asos: [SPEC.md](SPEC.md) ·
 Frontend vazifalari: [FRONTEND.md](FRONTEND.md)
 
 Prefiks `/api/v1`. Avtorizatsiya: `Authorization: Bearer <token>`. Til — faqat o'zbekcha (`language` doim `uz`).
@@ -150,9 +150,10 @@ Hammasi `/admin` ostida, xodim tokeni bilan. **R**: **A** — faqat admin, **X**
 | `GET /admin/media/{id}` | A | video holati: `pending` → `processing` → `ready` (`hls_url`, `poster_url`) yoki `failed` |
 | `DELETE /admin/media/{id}` | A | fayllari bilan; mahsulotning oxirgi mediasi bo'lsa `media_required` |
 | `GET /admin/categories`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{name, parent_id?, image_id?, sort_order?, is_active?}`; ro'yxat tekis, nofaollari bilan |
-| `GET /admin/brands`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{name, logo_id?, is_active?}`; DELETE faqat bo'sh bo'lsa |
+| `GET /admin/brands`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{name, logo_id?, is_active?}`; DELETE faqat bo'sh bo'lsa (rasm yoki logo fayli ham o'chadi; unga havola qilgan banner havolasiz qoladi) |
 | `GET /admin/products` | A | `ids` (`ids=1&ids=2`, ≤ 100), `q, category_id, brand_id, is_active, limit, offset` → `{items: [ProductCard + category_id, is_active, stock], total}`; `stock` — faol ranglar qoldig'i jami |
 | `POST /admin/products` | A | quyidagi tana → 201 AdminProduct |
+| `DELETE /admin/products/{id}` | A | 204 — faqat buyurtma qilinmagan mahsulot (ranglari, rasm va video fayllari, like, sharh, savat, to'plam qatorlari bilan); buyurtmada bo'lsa 409 `has_orders` → `is_active: false` qiling |
 | `GET /admin/products/{id}`; `PATCH /admin/products/{id}` | A | PATCH `{name?, description?, category_id?, brand_id?, price?, old_price?, is_active?}` |
 | `POST /admin/products/{id}/variants`; `PATCH /admin/variants/{id}` | A | POST `{color?, color_hex?, stock}` — `stock` majburiy; PATCH `{color?, color_hex?, stock?, is_active?}` |
 | `PUT /admin/products/{id}/media` | A | `{"items": [{"media_id": 55, "variant_id": null}]}` — galereya tartibi; ro'yxatda yo'qlari o'chadi |
@@ -231,6 +232,7 @@ yetkazilganlar bo'yicha (`revenue` = `paid_amount` yig'indisi); `days` — har k
 | `media_required` | 409 | mahsulotda kamida bitta rasm yoki video qolishi kerak |
 | `variant_required` | 409 | mahsulotda kamida bitta faol variant qolishi kerak |
 | `not_empty` | 409 | kategoriya yoki brendda mahsulot (yoki ichki kategoriya) bor |
+| `has_orders` | 409 | mahsulot buyurtmalarda bor — o'chirilmaydi, nofaol qilinadi |
 | `self_action` | 409 | admin o'zini o'chirmoqchi yoki rolini pasaytirmoqchi |
 | `insufficient_stock` | 409 | omborda yetarli emas (`detail` da mahsulot, rang va mavjud son) |
 | `cart_empty`, `too_many_active_orders` | 409 | savatda tanlangan mahsulot yo'q / faol buyurtmalar ≥ 2 |

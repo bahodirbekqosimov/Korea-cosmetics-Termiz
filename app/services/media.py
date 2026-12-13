@@ -5,11 +5,51 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError, not_found
 from app.core.storage import image_urls, media_url, remove_media_files
-from app.models import Media, MediaKind, MediaStatus, Product, ProductMedia, ProductVariant
+from app.models import (
+    Banner,
+    Brand,
+    Broadcast,
+    Category,
+    Collection,
+    Media,
+    MediaKind,
+    MediaStatus,
+    Product,
+    ProductMedia,
+    ProductVariant,
+    ReviewPhoto,
+)
 from app.schemas.products import GalleryItem, MediaOut
 from app.services.audit import audit
 
 MAX_PRODUCT_VIDEOS = 3
+_MEDIA_REFS = (
+    Category.image_id,
+    Brand.logo_id,
+    Banner.image_id,
+    Collection.image_id,
+    Broadcast.image_id,
+    ProductMedia.media_id,
+    ReviewPhoto.media_id,
+)
+
+
+async def drop_unused_media(db: AsyncSession, media_ids: list[int | None]) -> list[Media]:
+    """Hech qayerda ishlatilmayotganlarini o'chiradi (commit qilmaydi). Fayllari commit'dan keyin
+    `remove_files` bilan o'chiriladi."""
+    ids = {media_id for media_id in media_ids if media_id is not None}
+    for column in _MEDIA_REFS:
+        if ids:
+            ids -= set(await db.scalars(select(column).where(column.in_(ids))))
+    dropped = list(await db.scalars(select(Media).where(Media.id.in_(ids)))) if ids else []
+    for media in dropped:
+        await db.delete(media)
+    return dropped
+
+
+def remove_files(dropped: list[Media]) -> None:
+    for media in dropped:
+        remove_media_files(media.kind, media.id)
 
 
 def media_out(media: Media, variant_id: int | None = None) -> MediaOut:

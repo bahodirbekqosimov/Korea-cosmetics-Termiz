@@ -3,6 +3,7 @@
 from conftest import API, bearer
 from factories import catalog, create, create_product, upload_image
 
+from app.core.storage import media_dir
 from app.models import Role
 
 
@@ -87,3 +88,28 @@ async def test_catalog_admin_only(client, staff_token):
     for method, path in [("get", "categories"), ("post", "brands"), ("get", "products")]:
         response = await client.request(method, f"{API}/admin/{path}", headers=operator, json={})
         assert response.status_code == 403, path
+
+
+async def test_delete_category_and_brand_removes_files(client, admin):
+    image, logo = await upload_image(client, admin), await upload_image(client, admin, "blue")
+    category = await create(client, admin, "categories", name="Vaqtinchalik", image_id=image)
+    brand = await create(client, admin, "brands", name="Yangi brend", logo_id=logo)
+    banner_image = await upload_image(client, admin, "green")
+    await create(
+        client,
+        admin,
+        "banners",
+        image_id=banner_image,
+        link_type="category",
+        link_id=category["id"],
+    )
+    assert (
+        await client.delete(f"{API}/admin/categories/{category['id']}", headers=admin)
+    ).status_code == 204
+    assert (
+        await client.delete(f"{API}/admin/brands/{brand['id']}", headers=admin)
+    ).status_code == 204
+    assert not media_dir("image", image).exists() and not media_dir("image", logo).exists()
+    assert media_dir("image", banner_image).exists()  # bannerning o'z rasmi qoladi
+    banner = (await client.get(f"{API}/admin/banners", headers=admin)).json()[0]
+    assert banner["link_type"] == "none"

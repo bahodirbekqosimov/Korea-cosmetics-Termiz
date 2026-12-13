@@ -2,12 +2,26 @@
 
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError, not_found
 from app.core.text import search_key
-from app.models import Brand, Category, Product, ProductVariant
+from app.models import (
+    Brand,
+    CartItem,
+    Category,
+    CollectionProduct,
+    Like,
+    LinkType,
+    OrderItem,
+    Product,
+    ProductDailyStat,
+    ProductMedia,
+    ProductVariant,
+    Review,
+    ReviewPhoto,
+)
 from app.schemas.products import (
     AdminProduct,
     AdminProductFilter,
@@ -21,9 +35,9 @@ from app.schemas.products import (
 )
 from app.services.audit import audit
 from app.services.cards import build_card, covers, detail_parts
-from app.services.catalog import load_index
+from app.services.catalog import load_index, unlink_banners
 from app.services.listing import with_brand, with_relations
-from app.services.media import replace_gallery
+from app.services.media import drop_unused_media, remove_files, replace_gallery
 
 
 def _invalid(error: ValueError | str) -> AppError:
@@ -169,3 +183,33 @@ async def list_admin_products(
         for p in products
     ]
     return rows, total or 0
+
+
+async def delete_product(db: AsyncSession, product_id: int, staff_id: int) -> None:
+    """Buyurtma qilinmagan mahsulot butunlay o'chadi: ranglari, galereyasi va sharh rasmlari
+    (fayllari bilan), like, sharh, savat, to'plam qatorlari. Buyurtmada bo'lsa — 409."""
+    if await db.get(Product, product_id) is None:
+        raise not_found("Mahsulot topilmadi")
+    if await db.scalar(select(OrderItem.id).where(OrderItem.product_id == product_id).limit(1)):
+        raise AppError(409, "has_orders", "Mahsulot buyurtmalarda bor — o'chirmasdan nofaol qiling")
+    reviews = select(Review.id).where(Review.product_id == product_id)
+    gallery = select(ProductMedia.media_id).where(ProductMedia.product_id == product_id)
+    photos = select(ReviewPhoto.media_id).where(ReviewPhoto.review_id.in_(reviews))
+    media_ids = [*await db.scalars(gallery), *await db.scalars(photos)]
+    variants = select(ProductVariant.id).where(ProductVariant.product_id == product_id)
+    for stmt in (
+        delete(CartItem).where(CartItem.variant_id.in_(variants)),
+        delete(Like).where(Like.product_id == product_id),
+        delete(ProductDailyStat).where(ProductDailyStat.product_id == product_id),
+        delete(CollectionProduct).where(CollectionProduct.product_id == product_id),
+        delete(ProductMedia).where(ProductMedia.product_id == product_id),
+        delete(Review).where(Review.product_id == product_id),  # rasmlari CASCADE bilan
+        delete(ProductVariant).where(ProductVariant.product_id == product_id),
+        delete(Product).where(Product.id == product_id),
+    ):
+        await db.execute(stmt.execution_options(synchronize_session=False))
+    await unlink_banners(db, LinkType.product, product_id)
+    dropped = await drop_unused_media(db, media_ids)
+    audit(db, staff_id, "product.delete", "product", product_id)
+    await db.commit()
+    remove_files(dropped)

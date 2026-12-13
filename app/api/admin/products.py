@@ -66,6 +66,13 @@ async def update_product(
     return await products.get_admin_product(db, product_id)
 
 
+@router.delete("/products/{product_id}", status_code=204)
+async def delete_product(product_id: int, admin: AdminStaff, db: DbSession) -> None:
+    """Faqat buyurtma qilinmagan mahsulot (rasm va video fayllari bilan); aks holda 409
+    `has_orders` — unda `is_active: false` qiling."""
+    await products.delete_product(db, product_id, admin.id)
+
+
 @router.post("/products/{product_id}/variants", response_model=AdminProduct, status_code=201)
 async def add_variant(
     product_id: int, body: VariantIn, admin: AdminStaff, db: DbSession

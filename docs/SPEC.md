@@ -1,6 +1,6 @@
 # Korea cosmetics Termiz — backend spetsifikatsiyasi
 
-Versiya 1.7 · 2026-12-12 · Test server: https://api.cosmetics.memortech.uz · API shartnomasi: [API.md](API.md) · Kod qoidalari: [../CLAUDE.md](../CLAUDE.md)
+Versiya 1.8 · 2026-12-13 · Test server: https://api.cosmetics.memortech.uz · API shartnomasi: [API.md](API.md) · Kod qoidalari: [../CLAUDE.md](../CLAUDE.md)
 
 **Nima uchun kerak.** Sotuvchi Koreyadan kosmetika olib kelib sotadi. Ilova — uning onlayn do'koni: xaridor
 sotuvchiga murojaat qilmasdan mahsulotlarni ko'radi va buyurtma beradi. To'lov onlayn emas: mahsulot qo'liga
@@ -58,7 +58,9 @@ tarixi) — u ishlamasa asosiy amal buzilmaydi. Navbat kutubxonasi yo'q: worker 
 - **Pul:** `NUMERIC(12,2)`, so'm. JSON'da son (`189000.5`); kirishda ≤ 2 xona kasr.
 - **Vaqt:** `TIMESTAMPTZ`, UTC. "Kun" hisoblari `Asia/Tashkent` bo'yicha.
 - **Holatlar:** `TEXT` + `CHECK`, Python'da `StrEnum`.
-- **O'chirish:** mahsulot va variant o'chirilmaydi — `is_active=false`. Kategoriya, brend faqat bo'sh bo'lsa.
+- **O'chirish:** buyurtma qilingan mahsulot o'chirilmaydi — `is_active=false`; buyurtma qilinmagani butunlay
+  o'chadi (fayllari bilan). Variant — faqat `is_active=false`. Kategoriya, brend — faqat bo'sh bo'lsa (rasmi bilan).
+  O'chirilgan obyektga havola qilgan banner havolasiz qoladi.
 - **Telefon:** E.164 (`+998901234567`); 9 xonali raqamga `+998` qo'shiladi.
 - **Yo'llar:** prefiks `/api/v1`, oxirida `/` yo'q. **Paginatsiya:** `limit` (1..100), `offset` → `{items, total}`.
 - **Xato:** faqat `{"code": "...", "detail": "..."}` (katalog — API.md). Ruxsatsiz yoki nofaol obyekt → 404.

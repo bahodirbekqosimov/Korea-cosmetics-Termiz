@@ -3,15 +3,16 @@
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import exists, select
+from sqlalchemy import exists, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError, not_found
 from app.core.storage import image_url
 from app.core.text import search_key
-from app.models import Brand, Category, Media, MediaKind, MediaStatus, Product
+from app.models import Banner, Brand, Category, LinkType, Media, MediaKind, MediaStatus, Product
 from app.schemas.catalog import BrandIn, CategoryIn, CategoryNode
 from app.services.audit import audit
+from app.services.media import drop_unused_media, remove_files
 
 
 @dataclass
@@ -115,6 +116,12 @@ async def update_category(
     return category
 
 
+async def unlink_banners(db: AsyncSession, link_type: LinkType, link_id: int) -> None:
+    """O'chirilgan obyektga ishora qilgan bannerlar havolasiz qoladi (commit qilmaydi)."""
+    stmt = update(Banner).where(Banner.link_type == link_type, Banner.link_id == link_id)
+    await db.execute(stmt.values(link_type=LinkType.none, link_id=None))
+
+
 async def delete_category(db: AsyncSession, category_id: int, staff_id: int) -> None:
     category = await _get(db, Category, category_id, "Kategoriya")
     busy = await db.scalar(
@@ -126,8 +133,12 @@ async def delete_category(db: AsyncSession, category_id: int, staff_id: int) -> 
     if busy:
         raise AppError(409, "not_empty", "Kategoriyada mahsulot yoki ichki kategoriya bor")
     await db.delete(category)
+    await db.flush()
+    await unlink_banners(db, LinkType.category, category_id)
+    dropped = await drop_unused_media(db, [category.image_id])
     audit(db, staff_id, "category.delete", "category", category_id)
     await db.commit()
+    remove_files(dropped)
 
 
 async def list_brands(db: AsyncSession, only_active: bool) -> list[Brand]:
@@ -168,5 +179,9 @@ async def delete_brand(db: AsyncSession, brand_id: int, staff_id: int) -> None:
     if await db.scalar(select(exists().where(Product.brand_id == brand_id))):
         raise AppError(409, "not_empty", "Brendda mahsulotlar bor")
     await db.delete(brand)
+    await db.flush()
+    await unlink_banners(db, LinkType.brand, brand_id)
+    dropped = await drop_unused_media(db, [brand.logo_id])
     audit(db, staff_id, "brand.delete", "brand", brand_id)
     await db.commit()
+    remove_files(dropped)

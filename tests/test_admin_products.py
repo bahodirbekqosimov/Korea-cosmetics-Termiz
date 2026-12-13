@@ -5,9 +5,19 @@ from pathlib import Path
 
 import pytest
 from conftest import API
-from factories import catalog, create_product, image_bytes, upload_image
+from factories import (
+    catalog,
+    create,
+    create_product,
+    image_bytes,
+    put,
+    register,
+    shop,
+    upload_image,
+)
 from PIL import Image
 
+from app.core.storage import media_dir
 from app.services import uploads
 
 COLORS = [
@@ -181,3 +191,39 @@ async def test_admin_products_by_ids(client, admin):
     assert [p["stock"] for p in body["items"]] == [5, 5]  # jami qoldiq ro'yxatda
     detail = (await client.get(f"{API}/admin/products/{first['id']}", headers=admin)).json()
     assert detail["stock"] == 5
+
+
+async def test_delete_product(client, admin, user_login, messages):
+    v = await shop(client, admin)
+    headers = await register(client, user_login)
+    tint = (await client.get(f"{API}/admin/products/{v['tint_id']}", headers=admin)).json()
+    image_id = tint["media"][0]["id"]
+    assert media_dir("image", image_id).exists()
+    await client.post(f"{API}/products/{v['tint_id']}/like", headers=headers)
+    await put(client, headers, v["green"], quantity=1)
+    collection = await create(client, admin, "collections", title="Aksiya")
+    url = f"{API}/admin/collections/{collection['id']}/products"
+    await client.put(url, json={"product_ids": [v["tint_id"]]}, headers=admin)
+    banner_image = await upload_image(client, admin, "blue")
+    await create(
+        client, admin, "banners", image_id=banner_image, link_type="product", link_id=v["tint_id"]
+    )
+
+    assert (
+        await client.delete(f"{API}/admin/products/{v['tint_id']}", headers=admin)
+    ).status_code == 204
+    assert (
+        await client.get(f"{API}/admin/products/{v['tint_id']}", headers=admin)
+    ).status_code == 404
+    assert not media_dir("image", image_id).exists()  # rasm fayllari ham o'chdi
+    banner = (await client.get(f"{API}/admin/banners", headers=admin)).json()[0]
+    assert (banner["link_type"], banner["link_id"]) == ("none", None)
+    assert (await client.get(f"{API}/admin/collections", headers=admin)).json()[0][
+        "product_ids"
+    ] == []
+    assert (await client.get(f"{API}/cart", headers=headers)).json()["items"] == []
+
+    await put(client, headers, v["cream"], quantity=1)
+    await client.post(f"{API}/orders", json={}, headers=headers)
+    response = await client.delete(f"{API}/admin/products/{v['cream_id']}", headers=admin)
+    assert response.status_code == 409 and response.json()["code"] == "has_orders"
