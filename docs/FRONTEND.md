@@ -149,7 +149,6 @@ qidiruv tarixini tozalash.
 | `delivering` | Yetkazildi (`delivered`), Bekor qilish | `payment_method`: `cash`/`card`; `paid_amount` (standart — `total`) |
 
 - Operator izohi va kuryer: `PATCH /admin/orders/{id}` `{"staff_note", "courier_name"}`.
-- Panelda `/orders/{id}` sahifasi bo'lsin: guruhdagi "Yangi buyurtma" xabaridagi havola shu manzilga ochiladi.
 
 ### Vazifa 11. Bosh sahifa, mijozlar, sharhlar — X
 - `GET /admin/dashboard` → `{new_orders, confirmed, delivering, today_orders, today_revenue}`.
@@ -211,7 +210,7 @@ qidiruv tarixini tozalash.
 | # | Nima kerak | Nima uchun |
 |---|---|---|
 | 1 | Mini App manzili (https) | `WEBAPP_URL`: CORS ruxsati, botdagi "🛍 Do'konni ochish" va menyu tugmasi |
-| 2 | Admin panel manzili (https) | `ADMIN_PANEL_URL`: CORS va guruhdagi buyurtma havolasi (`/orders/{id}`) |
+| 2 | Admin panel manzili (https) | `ADMIN_PANEL_URL`: CORS ruxsati |
 | 3 | BotFather'da Mini App sozlash | `t.me/korea_cosmeticsbot?startapp=p_12` havolalari ishlashi uchun (Mini App manzili kiritiladi) |
 | 4 | Operatorlar uchun Telegram guruh | bot guruhga qo'shiladi, guruh ID → `ADMIN_CHAT_ID` (yangi buyurtma xabarlari) |
 | 5 | Lokal ishlash | CORS faqat 1–2-banddagi manzillarga ochiq: dev-serverda proxy (`/api` → API) yoki dev manzilni bizga ayting |

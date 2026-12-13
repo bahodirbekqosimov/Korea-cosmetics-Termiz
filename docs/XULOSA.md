@@ -181,7 +181,6 @@ ni ochadi → bot joylashuvni so'raydi → mijoz yuboradi va "🛍 Buyurtmaga qa
 
 - Excel fayl `Authorization` bilan `fetch` qilinib, blob sifatida saqlanadi; nomi `Content-Disposition` da.
   Import: avval `dry_run=true` → "N ta qoldiq, M ta narx o'zgaradi" → tasdiqlansa haqiqiy yuklash.
-- Panelda `/orders/{id}` sahifasi bo'lsin — guruhdagi buyurtma xabaridagi havola shu manzilni ochadi.
 - Operatorlar buyurtmani Telegram guruhidagi tugmalar bilan ham boshqaradi — dashboard shu holatni ko'rsatadi.
 
 ## 2.4. Frontend jamoasidan kerak

@@ -86,12 +86,14 @@ MAX_ORDER_LINES = 30  # Telegram xabari 4096 belgidan oshmasin
 
 
 def _items(order: Order) -> str:
-    """`• Lip Tint (Qizil) — 3 ta × 59 000 = 177 000 so'm` — har bir qator alohida."""
-    lines = [
-        f"• {item.product_name}{f' ({item.color})' if item.color else ''} — {item.quantity} ta "
-        f"× {money(item.price)} = {money(item.price * item.quantity)} so'm"
-        for item in order.items[:MAX_ORDER_LINES]
-    ]
+    """Har mahsulot ikki qatorda: `1) Lip Tint (Qizil)` va `   └ 3 ta × 59 000 = 177 000 so'm`."""
+    lines = []
+    for number, item in enumerate(order.items[:MAX_ORDER_LINES], start=1):
+        price = f"{item.quantity} ta × {money(item.price)}"
+        if item.quantity > 1:
+            price += f" = {money(item.price * item.quantity)}"
+        color = f" ({item.color})" if item.color else ""
+        lines.append(f"{number}) {item.product_name}{color}\n   └ {price} so'm")
     if (rest := len(order.items) - MAX_ORDER_LINES) > 0:
         lines.append(f"… yana {rest} ta mahsulot")
     return "\n".join(lines)
@@ -99,7 +101,6 @@ def _items(order: Order) -> str:
 
 def order_text(order: Order, actor: str | None = None) -> str:
     """`order.items` yuklangan bo'lishi kerak."""
-    panel = get_settings().admin_panel_url
     text = ADMIN_NEW_ORDER.format(
         id=order.id,
         name=order.full_name,
@@ -110,7 +111,6 @@ def order_text(order: Order, actor: str | None = None) -> str:
         units=sum(item.quantity for item in order.items),
         location=f"\n📍 {order.map_url}" if order.map_url else "",
         comment=f"\n💬 {order.comment}" if order.comment else "",
-        link=f"{panel.rstrip('/')}/orders/{order.id}" if panel else "",
     ).strip()
     line = _status_line(order, actor)
     return f"{text}\n\n{line}" if line else text
