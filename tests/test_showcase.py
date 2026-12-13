@@ -5,6 +5,8 @@ from datetime import UTC, datetime, timedelta
 from conftest import API
 from factories import catalog, create, create_product, upload_image
 
+from app.core.storage import media_dir
+
 
 async def setup(client, admin) -> dict:
     ids = await catalog(client, admin)
@@ -85,3 +87,31 @@ async def test_showcase_validation(client, admin):
         await client.delete(f"{API}/admin/banners/{banner['id']}", headers=admin)
     ).status_code == 204
     assert (await client.get(f"{API}/admin/banners", headers=admin)).json() == []
+
+
+async def test_delete_collection_and_banner_removes_files(client, admin):
+    collection_image, banner_image = (
+        await upload_image(client, admin),
+        await upload_image(client, admin, "blue"),
+    )
+    collection = await create(
+        client, admin, "collections", title="Vaqtinchalik", image_id=collection_image
+    )
+    banner = await create(
+        client,
+        admin,
+        "banners",
+        image_id=banner_image,
+        link_type="collection",
+        link_id=collection["id"],
+    )
+    assert (
+        await client.delete(f"{API}/admin/collections/{collection['id']}", headers=admin)
+    ).status_code == 204
+    assert not media_dir("image", collection_image).exists()
+    kept = (await client.get(f"{API}/admin/banners", headers=admin)).json()[0]
+    assert (kept["link_type"], kept["link_id"]) == ("none", None)
+    assert (
+        await client.delete(f"{API}/admin/banners/{banner['id']}", headers=admin)
+    ).status_code == 204
+    assert not media_dir("image", banner_image).exists()

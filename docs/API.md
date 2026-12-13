@@ -157,9 +157,9 @@ Hammasi `/admin` ostida, xodim tokeni bilan. **R**: **A** — faqat admin, **X**
 | `GET /admin/products/{id}`; `PATCH /admin/products/{id}` | A | PATCH `{name?, description?, category_id?, brand_id?, price?, old_price?, is_active?}` |
 | `POST /admin/products/{id}/variants`; `PATCH /admin/variants/{id}` | A | POST `{color?, color_hex?, stock}` — `stock` majburiy; PATCH `{color?, color_hex?, stock?, is_active?}` |
 | `PUT /admin/products/{id}/media` | A | `{"items": [{"media_id": 55, "variant_id": null}]}` — galereya tartibi; ro'yxatda yo'qlari o'chadi |
-| `GET /admin/collections`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{title, image_id?, starts_at?, ends_at?, show_on_home?, sort_order?, is_active?}` |
+| `GET /admin/collections`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | DELETE: mahsulotlar o'chmaydi, to'plam rasmi va unga havola qilgan banner havolasi tozalanadi; `{title, image_id?, starts_at?, ends_at?, show_on_home?, sort_order?, is_active?}` |
 | `PUT /admin/collections/{id}/products` | A | `{"product_ids": [...]}` — tartib bilan, takrorlar olib tashlanadi |
-| `GET /admin/banners`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | `{image_id, link_type: collection/category/product/brand/none, link_id?, starts_at?, ends_at?, sort_order?, is_active?}` |
+| `GET /admin/banners`; `POST`; `PATCH /{id}`; `DELETE /{id}` | A | DELETE rasm faylini ham o'chiradi; `{image_id, link_type: collection/category/product/brand/none, link_id?, starts_at?, ends_at?, sort_order?, is_active?}` |
 | `GET /admin/reviews` | X | `product_id, rating, is_hidden, limit, offset` |
 | `POST /admin/reviews/{id}/hide`, `.../unhide`; `DELETE /admin/reviews/{id}` | X | reyting qayta hisoblanadi |
 | `GET /admin/dashboard` | X | `{new_orders, confirmed, delivering, today_orders, today_revenue}` |

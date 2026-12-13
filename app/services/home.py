@@ -18,8 +18,9 @@ from app.schemas.engagement import (
 )
 from app.schemas.products import ProductFilter
 from app.services.audit import audit
-from app.services.catalog import require_image
+from app.services.catalog import require_image, unlink_banners
 from app.services.listing import list_products
+from app.services.media import drop_unused_media, remove_files
 
 HOME_PRODUCTS = 10
 _LINK_TARGETS = {
@@ -138,9 +139,16 @@ async def set_collection_products(
 
 
 async def delete_collection(db: AsyncSession, collection_id: int, staff_id: int) -> None:
-    await db.delete(await _get(db, Collection, collection_id, "To'plam"))
+    """Mahsulotlar o'chmaydi; rasmi (boshqa joyda ishlatilmasa) va unga ishora qilgan banner
+    havolasi tozalanadi."""
+    collection = await _get(db, Collection, collection_id, "To'plam")
+    await db.delete(collection)
+    await db.flush()
+    await unlink_banners(db, LinkType.collection, collection_id)
+    dropped = await drop_unused_media(db, [collection.image_id])
     audit(db, staff_id, "collection.delete", "collection", collection_id)
     await db.commit()
+    remove_files(dropped)
 
 
 async def _check_link(db: AsyncSession, link_type: str, link_id: int | None) -> None:
@@ -180,6 +188,10 @@ async def save_banner(
 
 
 async def delete_banner(db: AsyncSession, banner_id: int, staff_id: int) -> None:
-    await db.delete(await _get(db, Banner, banner_id, "Banner"))
+    banner = await _get(db, Banner, banner_id, "Banner")
+    await db.delete(banner)
+    await db.flush()
+    dropped = await drop_unused_media(db, [banner.image_id])
     audit(db, staff_id, "banner.delete", "banner", banner_id)
     await db.commit()
+    remove_files(dropped)
