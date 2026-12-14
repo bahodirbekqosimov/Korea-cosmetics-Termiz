@@ -1,8 +1,12 @@
 """Admin guruhi: buyurtma xabaridagi tugmalar — qabul qilish, yetkazildi, bekor qilish (sabab
-bilan). Faqat `ADMIN_CHAT_ID` guruhidan bosilgani qabul qilinadi; kim bosgani auditga yoziladi."""
+bilan). Faqat `ADMIN_CHAT_ID` guruhidan bosilgani qabul qilinadi; kim bosgani auditga yoziladi.
+Guruhni ulash uchun: `/id@bot` — guruh ID si; bot guruhga qo'shilsa yoki chiqarilsa — logga."""
 
-from aiogram import Router
-from aiogram.types import CallbackQuery
+import logging
+
+from aiogram import F, Router
+from aiogram.filters import Command
+from aiogram.types import CallbackQuery, ChatMemberUpdated, Message
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot import sender
@@ -16,6 +20,20 @@ from app.schemas.orders import StatusIn
 from app.services import orders
 
 router = Router()
+logger = logging.getLogger(__name__)
+GROUPS = {"group", "supergroup"}
+
+
+@router.message(Command("id"), F.chat.type.in_(GROUPS))
+async def group_id(message: Message) -> None:
+    """Shu ID serverdagi `ADMIN_CHAT_ID` ga yoziladi — buyurtmalar shu guruhga keladi."""
+    await message.answer(f"🆔 Guruh ID: {message.chat.id}")
+
+
+@router.my_chat_member(F.chat.type.in_(GROUPS))
+async def membership(event: ChatMemberUpdated) -> None:
+    status = event.new_chat_member.status
+    logger.info("Bot guruhda: %s (ID %s) — %s", event.chat.title, event.chat.id, status)
 
 
 async def _apply(db: AsyncSession, data: OrderCb, by: dict) -> None:

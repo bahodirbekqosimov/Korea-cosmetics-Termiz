@@ -121,3 +121,14 @@ async def test_buttons_only_in_admin_group_and_panel_sync(client, admin, user_lo
     await client.post(url, json={"reason": "Adashdim"}, headers=v["headers"])
     _, _, text, markup = messages.edits.await_args.args
     assert "❌ Bekor qilindi: Adashdim — mijoz" in text and markup is None
+
+
+async def test_group_id_command_and_membership_log(caplog):
+    chat = SimpleNamespace(id=-1001234567890, title="Buyurtmalar", type="supergroup")
+    message = SimpleNamespace(chat=chat, answer=AsyncMock())
+    await group.group_id(message)
+    message.answer.assert_awaited_with("🆔 Guruh ID: -1001234567890")
+    event = SimpleNamespace(chat=chat, new_chat_member=SimpleNamespace(status="member"))
+    with caplog.at_level("INFO"):
+        await group.membership(event)
+    assert "Buyurtmalar (ID -1001234567890) — member" in caplog.text
